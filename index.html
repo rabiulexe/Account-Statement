@@ -1,0 +1,2496 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Account Statement</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%23020617'/%3E%3Crect x='7' y='19' width='5.2' height='10' rx='2' fill='%2310b981'/%3E%3Crect x='15.4' y='11' width='5.2' height='18' rx='2' fill='%23a855f7'/%3E%3Crect x='23.8' y='15' width='5.2' height='14' rx='2' fill='%23f59e0b'/%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Hind Siliguri"', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#312e81',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      --surface: #ffffff;
+      --ink: #0b1220;
+      --muted: #526074;
+      --hairline: rgba(15, 23, 42, 0.08);
+    }
+    body {
+      font-family: 'Hind Siliguri', 'Inter', sans-serif;
+      background:
+        radial-gradient(1100px 480px at 12% -6%, rgba(79, 70, 229, 0.22), transparent 62%),
+        radial-gradient(900px 420px at 92% 0%, rgba(5, 150, 105, 0.20), transparent 60%),
+        linear-gradient(180deg, #dce5f5 0%, #e4eaf5 45%, #d6e0f0 100%);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    #balanceLabel {
+      font-family: 'Hind Siliguri', sans-serif;
+      font-weight: 700;
+      letter-spacing: 0;
+      text-rendering: optimizeLegibility;
+    }
+    .supreme-card {
+      box-shadow:
+        0 1px 2px rgba(15, 23, 42, 0.04),
+        0 10px 28px -18px rgba(15, 23, 42, 0.16);
+      border-color: var(--hairline);
+      transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms ease;
+    }
+    .supreme-card:hover {
+      box-shadow:
+        0 4px 10px rgba(15, 23, 42, 0.05),
+        0 18px 36px -20px rgba(30, 41, 59, 0.22);
+    }
+    .supreme-header {
+      background: linear-gradient(90deg, #bae6fd 0%, #7dd3fc 42%, #34d399 76%, #059669 100%);
+      box-shadow: 0 1px 0 rgba(15, 23, 42, 0.08), 0 12px 28px -18px rgba(5, 150, 105, 0.35);
+    }
+    .supreme-pill-btn {
+      transition: transform 140ms ease, box-shadow 160ms ease, background-color 150ms ease;
+    }
+    .supreme-pill-btn:active {
+      transform: scale(0.98);
+    }
+    #modalBox {
+      box-shadow: 0 24px 60px -20px rgba(15, 23, 42, 0.35), 0 0 0 1px rgba(15, 23, 42, 0.06);
+    }
+    html {
+      scroll-behavior: smooth;
+    }
+    .quick-nav-link {
+      transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease, transform 120ms ease;
+    }
+    .quick-nav-link:active {
+      transform: scale(0.97);
+    }
+    button:focus-visible, select:focus-visible, input:focus-visible, a:focus-visible {
+      outline: 2px solid #4f46e5;
+      outline-offset: 2px;
+    }
+    /* Distinct color-coded accents per section matching Summary cards */
+    .zone-salary {
+      border-top: 4px solid #059669;
+      background: linear-gradient(180deg, rgba(167, 243, 208, 0.55) 0%, #f0fdf4 42%, #ffffff 100%);
+    }
+    .zone-expense {
+      border-top: 4px solid #e11d48;
+      background: linear-gradient(180deg, rgba(254, 205, 211, 0.58) 0%, #fff1f2 42%, #ffffff 100%);
+    }
+    .zone-loan {
+      border-top: 4px solid #9333ea;
+      background: linear-gradient(180deg, rgba(233, 213, 255, 0.62) 0%, #faf5ff 42%, #ffffff 100%);
+    }
+    .zone-total-expense {
+      border-top: 4px solid #c026d3;
+      background: linear-gradient(180deg, rgba(245, 208, 254, 0.62) 0%, #fdf4ff 45%, #ffffff 100%);
+    }
+    .zone-ledger {
+      border-top: 4px solid #4f46e5;
+      background: linear-gradient(180deg, rgba(199, 210, 254, 0.55) 0%, #eef2ff 30%, #ffffff 100%);
+    }
+    .zone-controls {
+      border-top: 4px solid #0284c7;
+      background: linear-gradient(180deg, rgba(186, 230, 253, 0.60) 0%, #f0f9ff 42%, #ffffff 100%);
+    }
+
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #fff;
+      }
+      .supreme-card {
+        box-shadow: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-14">
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 supreme-header backdrop-blur-md border-b border-emerald-200/80 no-print">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-500 via-fuchsia-500 to-amber-400 p-[2px] shadow-md ring-1 ring-slate-900/15" aria-label="হিসাব বিবরণী লোগো">
+          <div class="w-full h-full rounded-[14px] bg-slate-950 flex items-center justify-center">
+            <svg class="w-7 h-7" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <defs>
+                <linearGradient id="hbGradBar1" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#34d399"/>
+                  <stop offset="100%" stop-color="#059669"/>
+                </linearGradient>
+                <linearGradient id="hbGradBar2" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#f472b6"/>
+                  <stop offset="100%" stop-color="#9333ea"/>
+                </linearGradient>
+                <linearGradient id="hbGradBar3" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#fbbf24"/>
+                  <stop offset="100%" stop-color="#f97316"/>
+                </linearGradient>
+              </defs>
+              <rect x="7" y="19" width="5.2" height="10" rx="2.2" fill="url(#hbGradBar1)"/>
+              <rect x="15.4" y="11" width="5.2" height="18" rx="2.2" fill="url(#hbGradBar2)"/>
+              <rect x="23.8" y="15" width="5.2" height="14" rx="2.2" fill="url(#hbGradBar3)"/>
+              <path d="M9.6 15.5L18 8.2L26.4 11.8" stroke="#fef08a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="18" cy="8.2" r="2.2" fill="#34d399"/>
+            </svg>
+          </div>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold text-slate-950 leading-tight">
+            হিসাব বিবরণী
+          </h1>
+          <p class="text-xs text-slate-900/85 font-medium">হিসাবধারীদের আয় ও ব্যয়</p>
+        </div>
+      </div>
+
+      <!-- Only Two Options: ভিউয়ার মোড & অ্যাডমিন লগইন -->
+      <div class="flex items-center gap-2">
+        <button id="viewerModeBtn" onclick="switchToViewerMode()" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold border transition">
+          ভিউয়ার মোড
+        </button>
+        <button id="toggleAdminBtn" onclick="handleRoleSwitchClick()" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white border-teal-600 border transition shadow-sm">
+          অ্যাডমিন লগইন
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 pt-5 space-y-5">
+    <!-- Controls Bar: Month, Source Filter, Actions -->
+    <section class="zone-controls rounded-2xl border border-sky-200/90 p-4 sm:p-5 supreme-card no-print">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">বছর ও মাস নির্বাচন করুন</label>
+          <div class="grid grid-cols-2 gap-2">
+            <select id="yearSelect" onchange="changeYear(this.value)" class="w-full rounded-xl border-slate-300 border px-2.5 py-2 text-sm font-medium bg-slate-50 focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none"></select>
+            <select id="monthSelect" onchange="changeMonth(this.value)" class="w-full rounded-xl border-slate-300 border px-2.5 py-2 text-sm font-medium bg-slate-50 focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none"></select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">হিসাবধারী</label>
+          <select id="sourceFilter" onchange="renderAll()" class="w-full rounded-xl border-slate-300 border px-3 py-2 text-sm font-medium bg-slate-50 focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none">
+            <option value="ALL">সব অংশগ্রহণকারী (আব্বু + আম্মু)</option>
+            <option value="ABBU">আব্বু</option>
+            <option value="AMMU">আম্মু</option>
+          </select>
+        </div>
+
+        <div class="flex flex-wrap gap-2 lg:col-span-2 lg:justify-end">
+          <button data-admin-only onclick="openEntryModal('SALARY')" class="supreme-pill-btn px-4 py-2 rounded-xl text-sm font-semibold bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white shadow-sm ring-1 ring-emerald-500/20">
+            + আয় যোগ করুন
+          </button>
+          <button data-admin-only onclick="openEntryModal('EXPENSE')" class="supreme-pill-btn px-4 py-2 rounded-xl text-sm font-semibold bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white shadow-sm ring-1 ring-indigo-500/20">
+            + ব্যয় যোগ করুন
+          </button>
+          <button data-admin-only onclick="openLoanModal()" class="supreme-pill-btn px-4 py-2 rounded-xl text-sm font-semibold bg-gradient-to-r from-purple-600 to-fuchsia-600 hover:from-purple-700 hover:to-fuchsia-700 text-white shadow-sm ring-1 ring-purple-500/20">
+            + লোন / কিস্তি
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Monthly Summary Cards (সারসংক্ষেপ) -->
+    <section id="sectionSummary" class="scroll-mt-24">
+      <div class="flex items-center justify-between mb-2.5">
+        <h2 id="monthHeading" class="text-base sm:text-lg font-bold text-slate-800"></h2>
+        <div class="flex items-center gap-2 text-xs text-slate-500">
+          <button onclick="window.print()" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 no-print">প্রিন্ট / PDF</button>
+          <button type="button" onclick="openGeneralExpenseReportModal()" class="px-2.5 py-1 rounded-lg bg-fuchsia-50 text-fuchsia-700 font-semibold border border-fuchsia-200 hover:bg-fuchsia-100 no-print">বাৎসরিক রিপোর্ট</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+        <div onclick="openIncomeReportModal()" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openIncomeReportModal();}" class="zone-salary rounded-2xl border border-emerald-200/90 p-4 sm:p-5 supreme-card cursor-pointer hover:border-emerald-400 hover:-translate-y-0.5 transition group" title="এই মাসের আয়ের রিপোর্ট দেখতে ক্লিক করুন">
+          <div class="text-xs font-semibold text-emerald-700 flex items-center justify-between gap-1.5"><span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>মোট আয়</span><span class="text-[10px] font-semibold text-emerald-700 group-hover:underline">রিপোর্ট ↗</span></div>
+          <div id="sumSalary" class="text-xl sm:text-2xl font-bold text-emerald-600 mt-1 tabular-nums">৳0</div>
+          <div id="sumSalaryBreakdown" class="text-[11px] text-slate-500 mt-1"></div>
+        </div>
+
+        <div class="zone-expense rounded-2xl border border-rose-200/90 p-4 sm:p-5 supreme-card">
+          <div class="text-xs font-medium text-rose-700 flex items-center gap-1 whitespace-nowrap">
+            <span class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-rose-100 text-rose-700 text-[10px] font-bold shrink-0">১</span><span>সাধারণ খরচ / বিতরণ</span>
+          </div>
+          <div id="sumRegularExpense" class="text-xl sm:text-2xl font-bold text-rose-600 mt-1 tabular-nums">৳0</div>
+          <div id="sumRegularExpenseCount" class="text-[11px] text-slate-500 mt-1"></div>
+        </div>
+
+        <div class="zone-loan rounded-2xl border border-purple-200/90 p-4 sm:p-5 supreme-card">
+          <div class="text-xs font-medium text-purple-700 flex items-center gap-1 whitespace-nowrap"><span class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-purple-100 text-purple-700 text-[10px] font-bold shrink-0">২</span><span>লোন কিস্তি</span></div>
+          <div id="sumLoanExpense" class="text-xl sm:text-2xl font-bold text-purple-600 mt-1 tabular-nums">৳0</div>
+          <div id="sumLoanExpenseCount" class="text-[11px] text-slate-500 mt-1"></div>
+        </div>
+
+        <div onclick="openGeneralExpenseReportModal('CURRENT_MONTH', true)" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openGeneralExpenseReportModal('CURRENT_MONTH', true);}" class="rounded-2xl border border-fuchsia-200/90 bg-gradient-to-br from-rose-50/80 via-white to-purple-50/80 p-4 sm:p-5 supreme-card cursor-pointer hover:border-fuchsia-400 hover:-translate-y-0.5 transition group" title="এই মাসের রিপোর্ট দেখতে ক্লিক করুন">
+          <div class="text-xs font-medium text-fuchsia-700 flex items-center justify-between gap-1 whitespace-nowrap">
+            <span>মোট ব্যয় (খরচ + লোন)</span>
+            <span class="text-[10px] font-semibold text-fuchsia-700 group-hover:underline">রিপোর্ট ↗</span>
+          </div>
+          <div id="sumExpense" class="text-xl sm:text-2xl font-bold text-fuchsia-700 mt-1 tabular-nums">৳0</div>
+          <div id="sumExpenseCount" class="text-[11px] text-slate-500 mt-1"></div>
+        </div>
+
+        <div id="balanceCard" class="bg-white rounded-2xl border border-indigo-300/90 p-4 sm:p-5 supreme-card">
+          <div id="balanceLabel" class="text-xs font-semibold text-indigo-900 tracking-tight whitespace-nowrap">উদ্বৃত্ত / ঘাটতি</div>
+          <div id="sumBalance" class="text-xl sm:text-2xl font-bold text-slate-900 mt-1 tabular-nums">৳0</div>
+          <div id="sumBalanceNote" class="text-[11px] text-slate-500 mt-1"></div>
+          <div id="sumAdjustment" class="hidden"></div>
+          <div id="sumAdjustmentNote" class="hidden"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- General Expense Summary Box (সাধারণ খরচের বিবরণ) -->
+    <section id="generalExpenseSummaryBox" class="scroll-mt-24 zone-expense rounded-2xl border border-rose-200/90 p-4 sm:p-5 supreme-card">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div>
+          <h3 class="font-bold text-slate-900">সাধারণ খরচের বিবরণ</h3>
+          <p id="generalExpenseSummarySubtitle" class="text-xs text-slate-500">এই মাসে যত সাধারণ খরচ ও বিতরণ উঠবে তার বিবরণ এখানে দেখা যাবে</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="generalExpenseSummaryTotal" class="text-sm font-bold px-3 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200 tabular-nums">৳0</span>
+          <button data-admin-only onclick="openEntryModal('EXPENSE')" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-rose-100 text-rose-900 hover:bg-rose-200 transition">
+            + খরচ যোগ
+          </button>
+        </div>
+      </div>
+      <div id="generalExpenseDetailsList" class="space-y-2"></div>
+    </section>
+
+    <!-- Loan & Monthly Installments -->
+    <div id="sectionLoans" data-admin-only class="scroll-mt-24">
+      <section class="zone-loan rounded-2xl border border-purple-200/90 p-4 sm:p-5 supreme-card">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h3 class="font-bold text-slate-900">লোন ও মাসিক কিস্তি (Loan / Installments)</h3>
+            <p class="text-xs text-slate-500">কিস্তি পরিশোধ করলে তা স্বয়ংক্রিয়ভাবে এই মাসের খরচের সাথে যুক্ত হবে</p>
+          </div>
+          <button data-admin-only onclick="openLoanModal()" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-purple-100 text-purple-900 hover:bg-purple-200 transition">
+            + নতুন লোন / কিস্তি যোগ
+          </button>
+        </div>
+        <div id="loanList" class="space-y-2"></div>
+      </section>
+    </div>
+
+    <!-- Dynamic Earner Account Cards -->
+    <section id="earnerCardsGrid" class="scroll-mt-24 grid grid-cols-1 md:grid-cols-2 gap-4"></section>
+
+    <!-- Detailed Ledger Table -->
+    <section id="sectionLedger" class="scroll-mt-24 zone-ledger rounded-2xl border border-indigo-200/90 supreme-card overflow-hidden">
+      <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 class="font-bold text-slate-900">বিস্তারিত লেনদেনের তালিকা</h3>
+        </div>
+        <div class="flex flex-wrap gap-1.5 text-xs">
+          <button onclick="setTypeFilter('ALL')" data-type-btn="ALL" class="type-filter-btn px-3 py-1.5 rounded-lg font-semibold bg-indigo-600 text-white">সব</button>
+          <button onclick="setTypeFilter('SALARY')" data-type-btn="SALARY" class="type-filter-btn px-3 py-1.5 rounded-lg font-semibold bg-slate-100 text-slate-700">বেতন</button>
+          <button onclick="setTypeFilter('REGULAR_EXPENSE')" data-type-btn="REGULAR_EXPENSE" class="type-filter-btn px-3 py-1.5 rounded-lg font-semibold bg-slate-100 text-slate-700">খরচ</button>
+          <button onclick="setTypeFilter('LOAN_EXPENSE')" data-type-btn="LOAN_EXPENSE" class="type-filter-btn px-3 py-1.5 rounded-lg font-semibold bg-slate-100 text-slate-700">লোন কিস্তি</button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-gradient-to-r from-slate-50 to-indigo-50/30 text-slate-600 text-xs uppercase border-b border-slate-200">
+              <th class="py-3 px-4">তারিখ</th>
+              <th class="py-3 px-4">ধরন</th>
+              <th class="py-3 px-4">অংশগ্রহণকারী</th>
+              <th class="py-3 px-4">খাত (Category)</th>
+              <th class="py-3 px-4">বিবরণ / প্রাপক</th>
+              <th class="py-3 px-4 text-right">পরিমাণ (৳)</th>
+              <th data-admin-only class="py-3 px-4 text-right">অ্যাকশন</th>
+            </tr>
+          </thead>
+          <tbody id="ledgerBody" class="divide-y divide-slate-100 text-sm"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Admin Settings Footer -->
+    <section data-admin-only class="rounded-2xl border-t-4 border-amber-500 border border-amber-200/80 bg-gradient-to-r from-amber-50/60 to-slate-100 p-4 flex flex-wrap items-center justify-between gap-3 no-print">
+      <div class="text-xs text-slate-600">
+        <span class="font-semibold text-slate-800">Admin সেটিংস:</span> Firebase ক্লাউড সিঙ্ক, PIN পরিবর্তন বা অংশগ্রহণকারী ম্যানেজ করতে পারেন।
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button onclick="exportBackupFile()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-white hover:bg-slate-900">ব্যাকআপ এক্সপোর্ট (.json)</button>
+        <button onclick="triggerBackupImport()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-600 text-white hover:bg-amber-700">ব্যাকআপ ইমপোর্ট</button>
+        <input id="backupFileInput" type="file" accept=".json,application/json" onchange="handleBackupFileSelected(event)" class="hidden" />
+        <button onclick="openEditNamesModal()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700">অংশগ্রহণকারী ম্যানেজ</button>
+        <button onclick="openFirebaseModal()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700">Firebase কনফিগ</button>
+        <button onclick="openChangePinModal()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-50">PIN পরিবর্তন</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal Backdrop -->
+  <div id="modalBackdrop" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div id="modalBox" class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl border border-slate-200 space-y-4 max-h-[90vh] overflow-y-auto"></div>
+  </div>
+
+  <!-- Back to Top Button -->
+  <button type="button" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" title="উপরে যান" aria-label="উপরে যান" class="no-print fixed bottom-5 left-5 z-40 w-10 h-10 rounded-full bg-white/95 text-slate-700 border border-slate-200 shadow-md hover:bg-indigo-50 hover:text-indigo-700 hover:border-indigo-300 flex items-center justify-center transition">
+    ↑
+  </button>
+
+  <!-- Toast Message -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg"></div>
+
+  <script type="module">
+    import { initializeApp, getApps } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
+    import { getFirestore, doc, setDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+
+    const STORAGE_KEY = 'hisab_biboroni_ledger_v1';
+    const FIREBASE_CFG_KEY = 'hisab_biboroni_firebase_cfg_v1';
+    const ADMIN_SESSION_KEY = 'hisab_biboroni_admin_session_v1';
+    const DEFAULT_PIN = '1234';
+
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: 'AIzaSyCMpE5Xa-In6ivHh8aMT_toac6ENvAhm-E',
+      authDomain: 'account-statement-4915d.firebaseapp.com',
+      projectId: 'account-statement-4915d',
+      storageBucket: 'account-statement-4915d.firebasestorage.app',
+      messagingSenderId: '481551601596',
+      appId: '1:481551601596:web:709cd224715afe97f165b9',
+      measurementId: 'G-XN572G674W',
+      ledgerId: 'hisab-biboroni-main'
+    };
+
+    const EXPENSE_CATEGORIES = [
+      'বাড়ি ভাড়া',
+      'বিদ্যুৎ ও ওয়াটার পাম্প',
+      'এসি / সোলার',
+      'বাজার',
+      'চিকিৎসা',
+      'সংসার',
+      'লোন কিস্তি',
+      'অন্যান্য'
+    ];
+
+    function generateAllMonths2027To2100() {
+      const list = [];
+      for (let y = 2025; y <= 2050; y++) {
+        for (let m = 1; m <= 12; m++) {
+          list.push(`${y}-${String(m).padStart(2, '0')}`);
+        }
+      }
+      return list;
+    }
+
+    const ALL_MONTHS_2027_2100 = generateAllMonths2027To2100();
+
+    function ensureAllMonthsLoaded() {
+      const merged = Array.from(new Set([...(Array.isArray(state.months) ? state.months : []), ...ALL_MONTHS_2027_2100])).sort();
+      state.months = merged;
+      if (!state.currentMonth || !/^\d{4}-\d{2}$/.test(state.currentMonth)) {
+        state.currentMonth = '2026-12';
+      }
+      if (state.currentMonth < '2025-01') state.currentMonth = '2025-01';
+      if (state.currentMonth > '2050-12') state.currentMonth = '2050-12';
+    }
+
+    const DEFAULT_STATE = {
+      adminPin: DEFAULT_PIN,
+      earners: [
+        { id: 'ABBU', name: 'মো: ফজলুল হক' },
+        { id: 'AMMU', name: 'মোছা: আনোয়ারা বেগম' }
+      ],
+      months: ALL_MONTHS_2027_2100,
+      currentMonth: '2026-12',
+      entries: [],
+      bakis: [],
+      loans: []
+    };
+
+    let state = loadState();
+    let role = 'VIEWER_COMBINED';
+    let typeFilter = 'ALL';
+    let cloudDb = null;
+    let cloudDocRef = null;
+    let unsubscribeCloud = null;
+    let isOnlineSync = false;
+    let isApplyingRemote = false;
+
+    function persistAdminSession(active) {
+      try {
+        if (active) {
+          sessionStorage.setItem(ADMIN_SESSION_KEY, '1');
+        } else {
+          sessionStorage.removeItem(ADMIN_SESSION_KEY);
+        }
+      } catch {
+        // Ignore storage errors in restricted contexts
+      }
+    }
+
+    function hasPersistedAdminSession() {
+      try {
+        return sessionStorage.getItem(ADMIN_SESSION_KEY) === '1';
+      } catch {
+        return false;
+      }
+    }
+
+    function __unused_toggleExcelExportMenu(event) {
+      if (event) event.stopPropagation();
+      const menu = document.getElementById('excelExportMenu');
+      const btn = document.getElementById('excelExportBtn');
+      if (!menu || !btn) return;
+      const isHidden = menu.classList.contains('hidden');
+      menu.classList.toggle('hidden', !isHidden);
+      btn.setAttribute('aria-expanded', String(isHidden));
+    }
+
+    function closeExcelExportMenu() {
+      const menu = document.getElementById('excelExportMenu');
+      const btn = document.getElementById('excelExportBtn');
+      if (menu) menu.classList.add('hidden');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+    }
+
+    document.addEventListener('click', (e) => {
+      const dropdown = document.getElementById('excelExportDropdown');
+      if (dropdown && !dropdown.contains(e.target)) {
+        closeExcelExportMenu();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeExcelExportMenu();
+    });
+
+    function normalizeEarners(rawEarners, rawMembers) {
+      if (Array.isArray(rawEarners) && rawEarners.length) {
+        return rawEarners
+          .filter(e => e && e.id)
+          .map((e, i) => ({
+            id: String(e.id),
+            name: (String(e.name || '').trim() || `অংশগ্রহণকারী ${i + 1}`)
+          }));
+      }
+      const m = rawMembers || {};
+      return [
+        { id: 'ABBU', name: (String(m.ABBU || '').trim() || 'মো: ফজলুল হক') },
+        { id: 'AMMU', name: (String(m.AMMU || '').trim() || 'মোছা: আনোয়ারা বেগম') }
+      ];
+    }
+
+    function getEarners() {
+      if (!Array.isArray(state.earners) || !state.earners.length) {
+        state.earners = normalizeEarners(null, state.members);
+      }
+      return state.earners;
+    }
+
+    function getMemberName(source) {
+      const sourceFilterForReport = document.getElementById('sourceFilter')?.value || 'ALL';
+      const earners = sourceFilterForReport === 'ALL'
+        ? getEarners()
+        : getEarners().filter(er => er.id === sourceFilterForReport);
+      const found = earners.find(e => e.id === source);
+      if (found) return found.name;
+      const idx = earners.findIndex(e => e.id === source);
+      return idx >= 0 ? `অংশগ্রহণকারী ${idx + 1}` : source;
+    }
+
+    function getEarnerOptionsHtml(selectedId, suffix = '') {
+      const earners = getEarners();
+      const sourceFilterEl = document.getElementById('sourceFilter');
+      const selectedFilter = sourceFilterEl ? sourceFilterEl.value : 'ALL';
+      const filteredEarners = (selectedFilter && selectedFilter !== 'ALL')
+        ? earners.filter(e => e.id === selectedFilter)
+        : earners;
+      const list = filteredEarners.length ? filteredEarners : earners;
+      return list
+        .map(e => `<option value="${escapeHtml(e.id)}" ${e.id === selectedId ? 'selected' : ''}>${escapeHtml(e.name)}${suffix}</option>`)
+        .join('');
+    }
+
+    function renderEarnerRowsHtml(earners) {
+      return earners.map((e, idx) => `
+        <div class="flex items-center gap-2 earner-row" data-earner-id="${escapeHtml(e.id)}">
+          <span class="text-xs font-semibold text-slate-500 w-24 shrink-0">অংশগ্রহণকারী ${idx + 1}</span>
+          <input type="text" value="${escapeHtml(e.name)}" placeholder="নাম লিখুন" class="earner-name-input flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          ${earners.length > 1 ? `<button type="button" onclick="removeEarnerRow('${escapeHtml(e.id)}')" class="px-2.5 py-2 rounded-xl text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100">বাদ</button>` : ''}
+        </div>
+      `).join('');
+    }
+
+    let draftEarners = [];
+
+    function openEditNamesModal() {
+      if (!isAdmin()) return;
+      draftEarners = getEarners().map(e => ({ ...e }));
+      openModal(`
+        <div class="flex items-center justify-between">
+          <h3 class="text-lg font-bold text-slate-900">অংশগ্রহণকারী ম্যানেজ করুন</h3>
+          <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700 text-xl">&times;</button>
+        </div>
+        <div id="earnerRowsContainer" class="space-y-2.5 max-h-60 overflow-y-auto pr-1">
+          ${renderEarnerRowsHtml(draftEarners)}
+        </div>
+        <button type="button" onclick="addEarnerRow()" class="w-full py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-dashed border-slate-300">
+          + নতুন অংশগ্রহণকারী যোগ করুন
+        </button>
+        <div class="flex justify-end gap-2 pt-1">
+          <button onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm bg-slate-100">বাতিল</button>
+          <button onclick="saveMemberNames()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-600 text-white">সংরক্ষণ</button>
+        </div>
+      `);
+    }
+
+    function syncDraftEarnersFromDom() {
+      const rows = Array.from(document.querySelectorAll('#earnerRowsContainer .earner-row'));
+      draftEarners = rows.map((row, i) => ({
+        id: row.dataset.earnerId || `EARNER_${Date.now()}_${i}`,
+        name: row.querySelector('.earner-name-input')?.value.trim() || `অংশগ্রহণকারী ${i + 1}`
+      }));
+    }
+
+    function addEarnerRow() {
+      syncDraftEarnersFromDom();
+      const nextNum = draftEarners.length + 1;
+      draftEarners.push({ id: `EARNER_${Date.now()}`, name: `অংশগ্রহণকারী ${nextNum}` });
+      document.getElementById('earnerRowsContainer').innerHTML = renderEarnerRowsHtml(draftEarners);
+    }
+
+    function removeEarnerRow(id) {
+      syncDraftEarnersFromDom();
+      if (draftEarners.length <= 1) return showToast('কমপক্ষে ১জন অংশগ্রহণকারী থাকতে হবে');
+      draftEarners = draftEarners.filter(e => e.id !== id);
+      document.getElementById('earnerRowsContainer').innerHTML = renderEarnerRowsHtml(draftEarners);
+    }
+
+    function saveMemberNames() {
+      if (!isAdmin()) return;
+      syncDraftEarnersFromDom();
+      if (!draftEarners.length) return showToast('কমপক্ষে ১জন অংশগ্রহণকারী থাকতে হবে');
+      state.earners = draftEarners.map((e, i) => ({
+        id: e.id,
+        name: (e.name || '').trim() || `অংশগ্রহণকারী ${i + 1}`
+      }));
+      saveState();
+      closeModal();
+      ensureAllMonthsLoaded();
+      renderAll();
+      showToast('অংশগ্রহণকারীদের তালিকা আপডেট হয়েছে');
+    }
+
+    function formatBDT(num) {
+      const sign = num < 0 ? '-' : '';
+      return sign + '৳' + Math.abs(Math.round(num)).toLocaleString('en-IN');
+    }
+
+    function formatMonthBN(ym) {
+      const [y, m] = ym.split('-').map(Number);
+      const names = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
+      return `${names[(m - 1) % 12]} ${y}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    function openModal(html) {
+      document.getElementById('modalBox').innerHTML = html;
+      document.getElementById('modalBackdrop').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('modalBackdrop').classList.add('hidden');
+      document.getElementById('modalBox').innerHTML = '';
+    }
+
+    function applyUrlViewerParams() {
+      const params = new URLSearchParams(window.location.search);
+      const view = params.get('view');
+      const month = params.get('month');
+      if (month && state.months.includes(month)) {
+        state.currentMonth = month;
+      }
+      if (view === 'abbu') {
+        persistAdminSession(false);
+        role = 'VIEWER_ABBU';
+      } else if (view === 'ammu') {
+        persistAdminSession(false);
+        role = 'VIEWER_AMMU';
+      } else if (view && view.startsWith('VIEWER_')) {
+        persistAdminSession(false);
+        role = view;
+      } else if (hasPersistedAdminSession()) {
+        role = 'ADMIN';
+      } else {
+        role = 'VIEWER_COMBINED';
+      }
+    }
+
+    function isAdmin() {
+      return role === 'ADMIN';
+    }
+
+    function switchToViewerMode() {
+      if (!isAdmin()) return;
+      persistAdminSession(false);
+      role = 'VIEWER_COMBINED';
+      renderAll();
+      showToast('ভিউয়ার মোড চালু হয়েছে');
+    }
+
+    function handleRoleSwitchClick() {
+      if (isAdmin()) {
+        persistAdminSession(false);
+        role = 'VIEWER_COMBINED';
+        renderAll();
+        showToast('অ্যাডমিন মোড থেকে বের হয়েছেন');
+      } else {
+        openPinModal();
+      }
+    }
+
+    function changeYear(year) {
+      const yStr = String(year || '2026');
+      const curM = (state.currentMonth && /^\d{4}-\d{2}$/.test(state.currentMonth))
+        ? state.currentMonth.split('-')[1]
+        : '12';
+      const targetYm = `${yStr}-${curM}`;
+      if (!Array.isArray(state.months)) state.months = [];
+      if (!state.months.includes(targetYm)) {
+        state.months.push(targetYm);
+        state.months.sort();
+      }
+      state.currentMonth = targetYm;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      saveState();
+      renderAll();
+    }
+
+    function changeMonth(ym) {
+      if (!ym || !/^\d{4}-\d{2}$/.test(ym)) return;
+      if (!Array.isArray(state.months)) state.months = [];
+      if (!state.months.includes(ym)) {
+        state.months.push(ym);
+        state.months.sort();
+      }
+      state.currentMonth = ym;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      saveState();
+      renderAll();
+    }
+
+    function setTypeFilter(t) {
+      typeFilter = t;
+      document.querySelectorAll('.type-filter-btn').forEach(btn => {
+        const active = btn.dataset.typeBtn === t;
+        btn.className = `type-filter-btn px-3 py-1.5 rounded-lg font-semibold ${active ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700'}`;
+      });
+      renderLedger();
+    }
+
+    function renderAll() {
+      const viewerBtn = document.getElementById('viewerModeBtn');
+      const adminBtn = document.getElementById('toggleAdminBtn');
+
+      if (isAdmin()) {
+        if (viewerBtn) {
+          viewerBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-200 border transition';
+          viewerBtn.textContent = 'ভিউয়ার মোড';
+        }
+        if (adminBtn) {
+          adminBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white border-emerald-600 border transition shadow-sm';
+          adminBtn.textContent = 'লগআউট';
+        }
+      } else {
+        if (viewerBtn) {
+          viewerBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-amber-50 text-amber-800 border-amber-300 border transition';
+          viewerBtn.textContent = 'ভিউয়ার মোড';
+        }
+        if (adminBtn) {
+          adminBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white border-teal-600 border transition shadow-sm';
+          adminBtn.textContent = 'অ্যাডমিন লগইন';
+        }
+      }
+
+      document.querySelectorAll('[data-admin-only]').forEach(el => {
+        el.classList.toggle('hidden', !isAdmin());
+      });
+
+      const earners = getEarners();
+      const sourceSelect = document.getElementById('sourceFilter');
+      const prevSourceVal = sourceSelect.value;
+      const validIds = earners.map(e => e.id);
+      const allParticipantsLabel = earners.length
+        ? `সকল (${earners.map(e => escapeHtml(e.name)).join(' + ')})`
+        : 'সকল';
+      sourceSelect.innerHTML = `
+        <option value="ALL">${allParticipantsLabel}</option>
+        ${earners.map(e => `<option value="${escapeHtml(e.id)}">${escapeHtml(e.name)}</option>`).join('')}
+      `;
+      sourceSelect.value = validIds.includes(prevSourceVal) ? prevSourceVal : 'ALL';
+      sourceSelect.disabled = false;
+
+      ensureAllMonthsLoaded();
+      const years = [];
+      for (let y = 2050; y >= 2025; y--) years.push(String(y));
+      const curParts = (state.currentMonth || '2026-12').split('-');
+      const curYear = years.includes(curParts[0]) ? curParts[0] : '2026';
+
+      const yearSelect = document.getElementById('yearSelect');
+      if (yearSelect) {
+        yearSelect.innerHTML = years
+          .map(y => `<option value="${y}" ${y === curYear ? 'selected' : ''}>${y} সাল</option>`)
+          .join('');
+      }
+
+      const yearMonths = [];
+      for (let m = 1; m <= 12; m++) {
+        yearMonths.push(`${curYear}-${String(m).padStart(2, '0')}`);
+      }
+      const monthSelect = document.getElementById('monthSelect');
+      monthSelect.innerHTML = yearMonths
+        .map(m => `<option value="${m}" ${m === state.currentMonth ? 'selected' : ''}>${formatMonthBN(m)}</option>`)
+        .join('');
+
+      const ym = state.currentMonth;
+      document.getElementById('monthHeading').textContent = `${formatMonthBN(ym)}-এর সারসংক্ষেপ`;
+
+      const monthlyHint = document.getElementById('excelMonthlyHint');
+      const yearlyHint = document.getElementById('excelYearlyHint');
+      if (monthlyHint) monthlyHint.textContent = ym;
+      if (yearlyHint) yearlyHint.textContent = `${curYear} সাল`;
+
+      const stats = computeMonthStats(ym);
+      document.getElementById('sumSalary').textContent = formatBDT(stats.salary);
+      const selectedSource = document.getElementById('sourceFilter').value;
+      const breakdownEarners = (selectedSource && selectedSource !== 'ALL')
+        ? earners.filter(e => e.id === selectedSource)
+        : earners;
+      const salaryBreakdownEl = document.getElementById('sumSalaryBreakdown');
+      const salaryLines = breakdownEarners
+        .map(e => `${e.name} ${formatBDT((stats.byEarner[e.id] || {}).salary || 0)}`);
+      salaryBreakdownEl.innerHTML = salaryLines
+        .map(line => `<div class="leading-snug">${escapeHtml(line)}</div>`)
+        .join('');
+
+      document.getElementById('sumRegularExpense').textContent = formatBDT(stats.regularExpense);
+      document.getElementById('sumRegularExpenseCount').textContent = `${stats.regularExpenseCount}টি খরচ এন্ট্রি`;
+
+      document.getElementById('sumLoanExpense').textContent = formatBDT(stats.loanExpense);
+      const loanBreakdownLines = earners
+        .map(e => {
+          const items = stats.filteredEntries.filter(x => isLoanExpenseEntry(x) && x.source === e.id);
+          if (!items.length) return null;
+          const totalAmt = items.reduce((s, x) => s + (Number(x.amount) || 0), 0);
+          return `${e.name} ${formatBDT(totalAmt)}`;
+        })
+        .filter(Boolean);
+      const loanCountEl = document.getElementById('sumLoanExpenseCount');
+      if (loanBreakdownLines.length) {
+        loanCountEl.innerHTML = loanBreakdownLines
+          .map(line => `<div class="leading-snug">${escapeHtml(line)}</div>`)
+          .join('');
+      } else {
+        loanCountEl.textContent = '';
+      }
+
+      document.getElementById('sumExpense').textContent = formatBDT(stats.expense);
+      document.getElementById('sumExpenseCount').textContent = `খরচ ${formatBDT(stats.regularExpense)} + লোন ${formatBDT(stats.loanExpense)}`;
+
+      const balEl = document.getElementById('sumBalance');
+      const balCard = document.getElementById('balanceCard');
+      const balLabel = document.getElementById('balanceLabel');
+      const balNote = document.getElementById('sumBalanceNote');
+      balEl.textContent = formatBDT(stats.balance);
+
+      if (stats.balance < 0) {
+        if (balCard) balCard.className = 'rounded-2xl border border-rose-300 bg-rose-50/60 p-4 shadow-sm transition-colors';
+        if (balLabel) balLabel.className = 'text-xs font-semibold text-rose-800 whitespace-nowrap';
+        balEl.className = 'text-xl sm:text-2xl font-bold mt-1 tabular-nums text-rose-700';
+        balNote.className = 'text-[11px] text-rose-600 mt-1 font-medium';
+        balNote.textContent = 'ঘাটতি';
+      } else if (stats.balance > 0) {
+        if (balCard) balCard.className = 'rounded-2xl border border-emerald-300 bg-emerald-50/60 p-4 shadow-sm transition-colors';
+        if (balLabel) balLabel.className = 'text-xs font-semibold text-emerald-800 whitespace-nowrap';
+        balEl.className = 'text-xl sm:text-2xl font-bold mt-1 tabular-nums text-emerald-700';
+        balNote.className = 'text-[11px] text-emerald-600 mt-1 font-medium';
+        balNote.textContent = 'উদ্বৃত্ত';
+      } else {
+        if (balCard) balCard.className = 'rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition-colors';
+        if (balLabel) balLabel.className = 'text-xs font-medium text-slate-600';
+        balEl.className = 'text-xl sm:text-2xl font-bold mt-1 tabular-nums text-slate-700';
+        balNote.className = 'text-[11px] text-slate-500 mt-1';
+        balNote.textContent = 'সমান / শূন্য';
+      }
+
+      const badgePalette = [
+        'bg-sky-100 text-sky-700',
+        'bg-pink-100 text-pink-700',
+        'bg-emerald-100 text-emerald-700',
+        'bg-amber-100 text-amber-800',
+        'bg-indigo-100 text-indigo-700'
+      ];
+      const cardsGrid = document.getElementById('earnerCardsGrid');
+      const isIndividualView = (!isAdmin() && sourceSelect.value !== 'ALL') || (role.startsWith('VIEWER_') && role !== 'VIEWER_COMBINED') || (isAdmin() && sourceSelect.value !== 'ALL');
+      if (isIndividualView) {
+        cardsGrid.classList.add('hidden');
+        cardsGrid.innerHTML = '';
+      } else {
+        cardsGrid.classList.remove('hidden');
+        cardsGrid.innerHTML = earners.map((e, idx) => {
+          const ps = stats.byEarner[e.id] || { salary: 0, regularExpense: 0, loanExpense: 0, expense: 0, balance: 0 };
+          const pal = badgePalette[idx % badgePalette.length];
+          const cardBorderTone = idx === 0
+            ? 'border-t-4 border-t-sky-500 border-sky-200/90 bg-gradient-to-b from-sky-50/45 to-white'
+            : (idx === 1
+              ? 'border-t-4 border-t-pink-500 border-pink-200/90 bg-gradient-to-b from-pink-50/45 to-white'
+              : 'border-t-4 border-t-emerald-500 border-emerald-200/90 bg-gradient-to-b from-emerald-50/45 to-white');
+          return `
+            <div class="rounded-2xl border ${cardBorderTone} p-4 shadow-sm">
+              <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center gap-2">
+                  <span class="w-8 h-8 rounded-lg ${pal} border border-current/20 flex items-center justify-center shadow-xs" aria-hidden="true">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                      <circle cx="9" cy="7" r="4"></circle>
+                      <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+                      <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                    </svg>
+                  </span>
+                  <div>
+                    <h3 class="font-bold text-slate-900">হিসাবধারী: ${escapeHtml(e.name)}</h3>
+                  </div>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center bg-slate-50 rounded-xl p-3">
+                <div class="rounded-lg bg-white border border-emerald-200 p-2">
+                  <div class="text-[11px] font-medium text-emerald-700">বেতন</div>
+                  <div class="font-bold text-emerald-600 tabular-nums mt-0.5">${formatBDT(ps.salary)}</div>
+                </div>
+                <div class="rounded-lg bg-white border border-rose-200 p-2">
+                  <div class="text-[11px] font-medium text-rose-700">খরচ</div>
+                  <div class="font-bold text-rose-600 tabular-nums mt-0.5">${formatBDT(ps.regularExpense)}</div>
+                </div>
+                <div class="rounded-lg bg-white border border-purple-200 p-2">
+                  <div class="text-[11px] font-medium text-purple-700">লোন কিস্তি</div>
+                  <div class="font-bold text-purple-600 tabular-nums mt-0.5">${formatBDT(ps.loanExpense)}</div>
+                </div>
+                <div class="rounded-lg bg-gradient-to-br from-rose-50/70 via-white to-purple-50/70 border border-fuchsia-200 p-2">
+                  <div class="text-[11px] font-medium text-fuchsia-700">মোট খরচ</div>
+                  <div class="font-bold text-fuchsia-700 tabular-nums mt-0.5">${formatBDT(ps.expense)}</div>
+                </div>
+                <div class="rounded-lg border p-2 ${ps.balance < 0 ? 'border-rose-300 bg-rose-50/60' : (ps.balance > 0 ? 'border-emerald-300 bg-emerald-50/60' : 'border-indigo-300 bg-white')}">
+                  <div class="text-[11px] font-semibold ${ps.balance < 0 ? 'text-rose-800' : (ps.balance > 0 ? 'text-emerald-800' : 'text-indigo-900')}">অবশিষ্ট</div>
+                  <div class="font-bold tabular-nums mt-0.5 ${ps.balance < 0 ? 'text-rose-700' : (ps.balance > 0 ? 'text-emerald-700' : 'text-slate-900')}">${formatBDT(ps.balance)}</div>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+      renderLoans();
+      renderGeneralExpenseSummary();
+      renderLedger();
+    }
+
+    function renderLoans() {
+      const container = document.getElementById('loanList');
+      const sectionEl = document.getElementById('sectionLoans');
+      if (sectionEl) sectionEl.classList.toggle('hidden', !isAdmin());
+      if (!isAdmin()) {
+        if (container) container.innerHTML = '';
+        return;
+      }
+      if (!container) return;
+      const sourceFilter = document.getElementById('sourceFilter').value;
+      const loans = (state.loans || []).filter(l => {
+        if (!isAdmin()) {
+          if (sourceFilter !== 'ALL') return l.source === sourceFilter;
+          return true;
+        }
+        if (role === 'VIEWER_ABBU') return l.source === 'ABBU';
+        if (role === 'VIEWER_AMMU') return l.source === 'AMMU';
+        if (sourceFilter !== 'ALL') return l.source === sourceFilter;
+        return true;
+      });
+
+      if (!loans.length) {
+        container.innerHTML = `<div class="text-xs text-slate-500 py-2">কোনো লোন বা মাসিক কিস্তি যোগ করা হয়নি।</div>`;
+        return;
+      }
+
+      const ym = state.currentMonth;
+      container.innerHTML = loans.map(l => {
+        const paidCount = (state.entries || []).filter(e => e.loanId === l.id).length;
+        const paidThisMonth = (state.entries || []).some(e => e.loanId === l.id && e.month === ym);
+        const totalPaid = (state.entries || []).filter(e => e.loanId === l.id).reduce((s, e) => s + e.amount, 0);
+        const remaining = l.totalAmount > 0 ? Math.max(0, l.totalAmount - totalPaid) : null;
+        const srcLabel = getMemberName(l.source);
+
+        return `
+          <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl border ${paidThisMonth ? 'bg-emerald-50/40 border-emerald-200' : 'bg-purple-50/40 border-purple-200'}">
+            <div>
+              <div class="text-sm font-semibold text-slate-900">
+                ${escapeHtml(l.title)}
+                <span class="ml-1 px-2 py-0.5 rounded-md text-[11px] font-medium ${l.source === 'ABBU' ? 'bg-sky-50 text-sky-700 border border-sky-200' : 'bg-pink-50 text-pink-700 border border-pink-200'}">${srcLabel}</span>
+              </div>
+              <div class="text-xs text-slate-600 mt-0.5">
+                মাসিক কিস্তি: <strong class="text-purple-700">${formatBDT(l.installmentAmount)}</strong>
+                ${remaining !== null ? ` • ঋণ আসল: <strong>${formatBDT(remaining)}</strong>` : ''}
+                • পরিশোধিত কিস্তি: <strong>${paidCount}টি</strong>
+                ${l.note ? ` • ${escapeHtml(l.note)}` : ''}
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-full text-xs font-semibold ${paidThisMonth ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}">
+                ${paidThisMonth ? 'এই মাসে পরিশোধিত' : 'বাকি আছে'}
+              </span>
+              ${isAdmin() ? `
+                ${!paidThisMonth ? `<button onclick="payLoanInstallment('${l.id}')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-purple-600 hover:bg-purple-700 text-white">কিস্তি পরিশোধ</button>` : ''}
+                <button onclick="openLoanModal('${l.id}')" class="text-xs font-semibold text-sky-600 hover:underline">এডিট</button>
+                <button onclick="deleteLoan('${l.id}')" class="text-xs font-semibold text-rose-600 hover:underline">ডিলিট</button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openLoanModal(editId = null) {
+      if (!isAdmin()) return;
+      const existing = editId ? (state.loans || []).find(l => l.id === editId) : null;
+      const src = existing ? existing.source : 'ABBU';
+      const title = existing ? existing.title : '';
+      const installmentAmount = existing ? existing.installmentAmount : '';
+      const totalAmount = existing ? existing.totalAmount : '';
+      const note = existing ? existing.note : '';
+
+      openModal(`
+        <div class="flex items-center justify-between">
+          <h3 class="text-lg font-bold text-slate-900">${existing ? 'লোন / কিস্তি এডিট করুন' : 'নতুন লোন / কিস্তি যোগ করুন'}</h3>
+          <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700 text-xl">&times;</button>
+        </div>
+        <div class="space-y-3 text-sm">
+          <select id="loanSource" class="w-full rounded-xl border border-slate-300 px-3 py-2">
+            ${getEarnerOptionsHtml(src, '-এর লোন')}
+          </select>
+          <input id="loanTitle" type="text" value="${escapeHtml(title)}" placeholder="লোনের নাম" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+          <div class="grid grid-cols-2 gap-2">
+            <input id="loanInstallment" type="number" min="1" value="${installmentAmount}" placeholder="মাসিক কিস্তি (৳)" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+            <input id="loanTotal" type="number" min="0" value="${totalAmount}" placeholder="মোট লোন (ঐচ্ছিক)" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+          </div>
+          <input id="loanNote" type="text" value="${escapeHtml(note)}" placeholder="মন্তব্য / তারিখ (ঐচ্ছিক)" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm bg-slate-100">বাতিল</button>
+          <button onclick="saveLoan(${editId ? `'${editId}'` : 'null'})" class="px-4 py-2 rounded-xl text-sm font-semibold bg-purple-600 text-white">সংরক্ষণ</button>
+        </div>
+      `);
+    }
+
+    function saveLoan(editId = null) {
+      if (!isAdmin()) return;
+      const source = document.getElementById('loanSource').value;
+      const title = document.getElementById('loanTitle').value.trim();
+      const installmentAmount = Number(document.getElementById('loanInstallment').value);
+      const totalAmount = Number(document.getElementById('loanTotal').value) || 0;
+      const note = document.getElementById('loanNote').value.trim();
+      if (!title || !installmentAmount || installmentAmount <= 0) return showToast('লোনের নাম ও সঠিক কিস্তির পরিমাণ লিখুন');
+
+      if (!Array.isArray(state.loans)) state.loans = [];
+      if (editId) {
+        const idx = state.loans.findIndex(l => l.id === editId);
+        if (idx !== -1) state.loans[idx] = { ...state.loans[idx], source, title, installmentAmount, totalAmount, note };
+      } else {
+        state.loans.push({ id: 'l_' + Date.now(), source, title, installmentAmount, totalAmount, note });
+      }
+      saveState();
+      closeModal();
+      renderAll();
+      showToast(editId ? 'লোন আপডেট হয়েছে' : 'নতুন লোন যোগ করা হয়েছে');
+    }
+
+    function deleteLoan(id) {
+      if (!isAdmin()) return;
+      const loan = (state.loans || []).find(l => l.id === id);
+      state.loans = (state.loans || []).filter(l => l.id !== id);
+      state.entries = (state.entries || []).filter(e => {
+        if (e.loanId === id) return false;
+        if (loan && e.category === 'লোন কিস্তি' && e.recipient === loan.title && e.source === loan.source) return false;
+        return true;
+      });
+      saveState();
+      renderAll();
+      showToast('লোন ও সংশ্লিষ্ট কিস্তির খরচ ডিলিট করা হয়েছে');
+    }
+
+    function payLoanInstallment(loanId) {
+      if (!isAdmin()) return;
+      const loan = (state.loans || []).find(l => l.id === loanId);
+      if (!loan) return;
+      const ym = state.currentMonth;
+      state.entries.push({
+        id: 'e_' + Date.now(),
+        month: ym,
+        date: `${ym}-01`,
+        type: 'EXPENSE',
+        source: loan.source,
+        category: 'লোন কিস্তি',
+        recipient: loan.title,
+        note: loan.note ? `মাসিক কিস্তি (${loan.note})` : 'মাসিক কিস্তি পরিশোধ',
+        amount: loan.installmentAmount,
+        loanId: loan.id
+      });
+      saveState();
+      renderAll();
+      showToast(`${loan.title}-এর কিস্তি (${formatBDT(loan.installmentAmount)}) খরচে যুক্ত হয়েছে`);
+    }
+
+    function openPinModal() {
+      openModal(`
+        <div class="flex items-center justify-between">
+          <h3 class="text-lg font-bold text-slate-900">অ্যাডমিন লগইন</h3>
+          <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700 text-xl">&times;</button>
+        </div>
+        <input id="pinInput" type="password" placeholder="Admin PIN / পাসওয়ার্ড লিখুন" onkeydown="if(event.key==='Enter')submitPinLogin()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+        <div class="flex justify-end gap-2">
+          <button onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm bg-slate-100">বাতিল</button>
+          <button onclick="submitPinLogin()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 text-white">লগইন</button>
+        </div>
+      `);
+    }
+
+    function submitPinLogin() {
+      const val = document.getElementById('pinInput').value.trim();
+      if (val === state.adminPin) {
+        role = 'ADMIN';
+        persistAdminSession(true);
+        closeModal();
+        renderAll();
+        showToast('অ্যাডমিন মোড চালু হয়েছে');
+      } else {
+        showToast('ভুল PIN দিয়েছেন');
+      }
+    }
+
+    function openChangePinModal() {
+      if (!isAdmin()) return;
+      openModal(`
+        <div class="flex items-center justify-between">
+          <h3 class="text-lg font-bold text-slate-900">Admin PIN পরিবর্তন</h3>
+          <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700 text-xl">&times;</button>
+        </div>
+        <input id="newPinInput" type="password" placeholder="নতুন PIN লিখুন" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+        <div class="flex justify-end gap-2">
+          <button onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm bg-slate-100">বাতিল</button>
+          <button onclick="saveNewPin()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 text-white">সংরক্ষণ</button>
+        </div>
+      `);
+    }
+
+    function saveNewPin() {
+      const val = document.getElementById('newPinInput').value.trim();
+      if (val.length < 4) return showToast('কমপক্ষে ৪ সংখ্যার PIN দিন');
+      state.adminPin = val;
+      saveState();
+      closeModal();
+      showToast('PIN পরিবর্তন হয়েছে');
+    }
+
+    function deleteEntry(id) {
+      if (!isAdmin()) return;
+      state.entries = state.entries.filter(e => e.id !== id);
+      saveState();
+      renderAll();
+      showToast('এন্ট্রি মুছে ফেলা হয়েছে');
+    }
+
+    function isSourceAllowedForExport(source) {
+      const sourceFilter = document.getElementById('sourceFilter')?.value || 'ALL';
+      if (!isAdmin()) {
+        return sourceFilter !== 'ALL' ? source === sourceFilter : true;
+      }
+      if (role === 'VIEWER_ABBU') return source === 'ABBU';
+      if (role === 'VIEWER_AMMU') return source === 'AMMU';
+      return sourceFilter !== 'ALL' ? source === sourceFilter : true;
+    }
+
+    function summarizeEntries(entries) {
+      const salary = entries.filter(e => e.type === 'SALARY').reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      const regularExpense = entries.filter(e => e.type === 'EXPENSE' && !isLoanExpenseEntry(e)).reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      const loanExpense = entries.filter(e => isLoanExpenseEntry(e)).reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      const expense = regularExpense + loanExpense;
+      return { salary, regularExpense, loanExpense, expense, balance: salary - expense };
+    }
+
+    function exportExcel(mode = 'MONTHLY') {
+      closeExcelExportMenu();
+
+      const exportMode = ['MONTHLY', 'YEARLY', 'ALL'].includes(mode) ? mode : 'MONTHLY';
+      const ym = state.currentMonth || '2026-12';
+      const yearSelectVal = document.getElementById('yearSelect')?.value;
+      const year = yearSelectVal || ym.split('-')[0] || '2026';
+      const sourceFilter = document.getElementById('sourceFilter')?.value || 'ALL';
+      const earners = getEarners();
+
+      const scopedEntries = (state.entries || []).filter(e => {
+        if (!isSourceAllowedForExport(e.source)) return false;
+        if (exportMode === 'MONTHLY') return e.month === ym;
+        if (exportMode === 'YEARLY') return String(e.month || '').startsWith(year + '-');
+        return true;
+      });
+
+      const rows = [...scopedEntries].sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
+      const totals = summarizeEntries(rows);
+
+      const modeTitle = exportMode === 'MONTHLY'
+        ? `মাসিক হিসাব বিবরণী — ${formatMonthBN(ym)}`
+        : (exportMode === 'YEARLY'
+          ? `বাৎসরিক হিসাব বিবরণী — ${year} সাল`
+          : `সকল হিসাব বিবরণী (সম্পূর্ণ রেকর্ড)`);
+
+      const scopeText = exportMode === 'MONTHLY'
+        ? formatMonthBN(ym)
+        : (exportMode === 'YEARLY' ? `${year} সাল` : 'সকল মাস ও বছর');
+
+      const filterText = sourceFilter === 'ALL' ? 'সব অংশগ্রহণকারী' : getMemberName(sourceFilter);
+
+      const fileName = exportMode === 'MONTHLY'
+        ? `hisab-biboroni-monthly-${ym}.xls`
+        : (exportMode === 'YEARLY'
+          ? `hisab-biboroni-yearly-${year}.xls`
+          : `hisab-biboroni-all.xls`);
+
+      const typeLabelBN = (e) => {
+        if (e.type === 'SALARY') return 'আয় / বেতন';
+        if (isLoanExpenseEntry(e)) return 'লোন কিস্তি';
+        return 'সাধারণ খরচ';
+      };
+
+      const trRows = rows.map((e, i) => {
+        const isSalary = e.type === 'SALARY';
+        const isLoan = isLoanExpenseEntry(e);
+        const amtStyle = isSalary
+          ? 'color:#047857;font-weight:700;background:#ecfdf5;'
+          : (isLoan ? 'color:#6d28d9;font-weight:700;background:#f5f3ff;' : 'color:#be123c;font-weight:700;background:#fff1f2;');
+        const signAmt = isSalary ? Number(e.amount) : -Number(e.amount);
+        const rowBg = i % 2 === 1 ? 'background:#f8fafc;' : 'background:#ffffff;';
+        return `
+          <tr style="${rowBg}">
+            <td style="text-align:center;">${i + 1}</td>
+            <td style="text-align:center;">${escapeHtml(e.month || '')}</td>
+            <td style="text-align:center;">${escapeHtml(e.date || '')}</td>
+            <td>${escapeHtml(typeLabelBN(e))}</td>
+            <td>${escapeHtml(getMemberName(e.source))}</td>
+            <td>${escapeHtml(e.category || '')}</td>
+            <td>${escapeHtml(e.recipient || '')}</td>
+            <td>${escapeHtml(e.note || '')}</td>
+            <td style="text-align:right;${amtStyle}">${signAmt.toLocaleString('en-IN')}</td>
+          </tr>`;
+      }).join('');
+
+      const earnerSummaryRows = earners.map(er => {
+        const erEntries = rows.filter(e => e.source === er.id);
+        const ps = summarizeEntries(erEntries);
+        return `
+          <tr>
+            <td style="font-weight:700;">${escapeHtml(er.name)}</td>
+            <td style="text-align:right;color:#047857;font-weight:600;">${ps.salary.toLocaleString('en-IN')}</td>
+            <td style="text-align:right;color:#be123c;font-weight:600;">${ps.regularExpense.toLocaleString('en-IN')}</td>
+            <td style="text-align:right;color:#6d28d9;font-weight:600;">${ps.loanExpense.toLocaleString('en-IN')}</td>
+            <td style="text-align:right;font-weight:700;">${ps.expense.toLocaleString('en-IN')}</td>
+            <td style="text-align:right;font-weight:700;color:${ps.balance < 0 ? '#be123c' : '#047857'};">${ps.balance.toLocaleString('en-IN')}</td>
+          </tr>`;
+      }).join('');
+
+      const catMap = new Map();
+      rows.filter(e => e.type === 'EXPENSE').forEach(e => {
+        const cat = (e.category || 'অন্যান্য').trim() || 'অন্যান্য';
+        const isLoan = isLoanExpenseEntry(e);
+        const cur = catMap.get(cat) || { category: cat, kind: isLoan ? 'লোন কিস্তি' : 'সাধারণ খরচ', count: 0, total: 0 };
+        cur.count += 1;
+        cur.total += Number(e.amount) || 0;
+        catMap.set(cat, cur);
+      });
+      const catRows = Array.from(catMap.values())
+        .sort((a, b) => b.total - a.total)
+        .map((c, idx) => {
+          const pct = totals.expense > 0 ? ((c.total / totals.expense) * 100).toFixed(1) + '%' : '0%';
+          return `
+            <tr style="${idx % 2 === 1 ? 'background:#f8fafc;' : 'background:#ffffff;'}">
+              <td style="font-weight:600;">${escapeHtml(c.category)}</td>
+              <td>${escapeHtml(c.kind)}</td>
+              <td style="text-align:center;">${c.count}</td>
+              <td style="text-align:right;color:#be123c;font-weight:700;">${c.total.toLocaleString('en-IN')}</td>
+              <td style="text-align:right;">${pct}</td>
+            </tr>`;
+        }).join('');
+
+      let monthBreakdownSection = '';
+      if (exportMode === 'YEARLY' || exportMode === 'ALL') {
+        const uniqueMonths = Array.from(new Set(rows.map(e => e.month).filter(Boolean))).sort();
+        const mRows = uniqueMonths.map((mKey, idx) => {
+          const mStats = summarizeEntries(rows.filter(e => e.month === mKey));
+          return `
+            <tr style="${idx % 2 === 1 ? 'background:#f8fafc;' : 'background:#ffffff;'}">
+              <td style="font-weight:600;">${escapeHtml(formatMonthBN(mKey))} (${escapeHtml(mKey)})</td>
+              <td style="text-align:right;color:#047857;">${mStats.salary.toLocaleString('en-IN')}</td>
+              <td style="text-align:right;color:#be123c;">${mStats.regularExpense.toLocaleString('en-IN')}</td>
+              <td style="text-align:right;color:#6d28d9;">${mStats.loanExpense.toLocaleString('en-IN')}</td>
+              <td style="text-align:right;font-weight:700;">${mStats.expense.toLocaleString('en-IN')}</td>
+              <td style="text-align:right;font-weight:700;color:${mStats.balance < 0 ? '#be123c' : '#047857'};">${mStats.balance.toLocaleString('en-IN')}</td>
+            </tr>`;
+        }).join('');
+
+        monthBreakdownSection = `
+          <div class="sec-title">মাসভিত্তিক সারসংক্ষেপ</div>
+          <table>
+            <thead>
+              <tr>
+                <th style="text-align:left;">মাস</th>
+                <th style="text-align:right;">আয় (৳)</th>
+                <th style="text-align:right;">সাধারণ খরচ (৳)</th>
+                <th style="text-align:right;">লোন কিস্তি (৳)</th>
+                <th style="text-align:right;">মোট ব্যয় (৳)</th>
+                <th style="text-align:right;">উদ্বৃত্ত / ঘাটতি (৳)</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${mRows || '<tr><td colspan="6" style="text-align:center;color:#64748b;">কোনো মাসিক ডেটা নেই</td></tr>'}
+            </tbody>
+            <tfoot>
+              <tr class="total-row">
+                <td>সর্বমোট</td>
+                <td style="text-align:right;color:#047857;">${totals.salary.toLocaleString('en-IN')}</td>
+                <td style="text-align:right;color:#be123c;">${totals.regularExpense.toLocaleString('en-IN')}</td>
+                <td style="text-align:right;color:#6d28d9;">${totals.loanExpense.toLocaleString('en-IN')}</td>
+                <td style="text-align:right;">${totals.expense.toLocaleString('en-IN')}</td>
+                <td style="text-align:right;color:${totals.balance < 0 ? '#be123c' : '#047857'};">${totals.balance.toLocaleString('en-IN')}</td>
+              </tr>
+            </tfoot>
+          </table>`;
+      }
+
+      const html = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+        <head>
+          <meta charset="UTF-8" />
+          <style>
+            body { font-family: 'Hind Siliguri', Arial, sans-serif; color: #0f172a; }
+            table { border-collapse: collapse; width: 100%; font-size: 11pt; margin-bottom: 14px; }
+            th, td { border: 1px solid #cbd5e1; padding: 7px 10px; vertical-align: middle; }
+            th { background: #1e3a8a; color: #ffffff; font-weight: 700; }
+            .banner-title { font-size: 17pt; font-weight: 700; background: #eff6ff; color: #1e3a8a; border: 1px solid #bfdbfe; padding: 10px 12px; }
+            .meta-label { background: #f1f5f9; font-weight: 700; color: #334155; width: 16%; }
+            .meta-val { background: #ffffff; color: #0f172a; width: 17%; }
+            .kpi-lbl { font-size: 9.5pt; font-weight: 700; text-align: center; }
+            .kpi-val { font-size: 13.5pt; font-weight: 700; text-align: center; }
+            .sec-title { font-size: 12.5pt; font-weight: 700; color: #1e293b; background: #e2e8f0; border-left: 5px solid #2563eb; padding: 6px 10px; margin: 14px 0 6px 0; }
+            .total-row td { background: #e2e8f0; font-weight: 700; border-top: 2px solid #475569; }
+          </style>
+        </head>
+        <body>
+          <table>
+            <tr><td colspan="6" class="banner-title">${escapeHtml(modeTitle)}</td></tr>
+            <tr>
+              <td class="meta-label">রিপোর্টের আওতা</td>
+              <td class="meta-val">${escapeHtml(scopeText)}</td>
+              <td class="meta-label">হিসাবধারী ফিল্টার</td>
+              <td class="meta-val">${escapeHtml(filterText)}</td>
+              <td class="meta-label">মোট এন্ট্রি</td>
+              <td class="meta-val" style="font-weight:700;">${rows.length}টি</td>
+            </tr>
+          </table>
+
+          <table>
+            <tr>
+              <td style="background:#ecfdf5;border-color:#a7f3d0;" class="kpi-lbl"><span style="color:#047857;">মোট আয়</span></td>
+              <td style="background:#fff1f2;border-color:#fecdd3;" class="kpi-lbl"><span style="color:#be123c;">সাধারণ খরচ</span></td>
+              <td style="background:#f5f3ff;border-color:#ddd6fe;" class="kpi-lbl"><span style="color:#6d28d9;">লোন কিস্তি</span></td>
+              <td style="background:#fdf4ff;border-color:#f5d0fe;" class="kpi-lbl"><span style="color:#a21caf;">মোট ব্যয়</span></td>
+              <td style="background:${totals.balance < 0 ? '#fef2f2' : '#f0fdf4'};border-color:${totals.balance < 0 ? '#fecaca' : '#bbf7d0'};" class="kpi-lbl"><span style="color:${totals.balance < 0 ? '#b91c1c' : '#15803d'};">উদ্বৃত্ত / ঘাটতি</span></td>
+            </tr>
+            <tr>
+              <td style="background:#ffffff;color:#047857;" class="kpi-val">${formatBDT(totals.salary)}</td>
+              <td style="background:#ffffff;color:#be123c;" class="kpi-val">${formatBDT(totals.regularExpense)}</td>
+              <td style="background:#ffffff;color:#6d28d9;" class="kpi-val">${formatBDT(totals.loanExpense)}</td>
+              <td style="background:#ffffff;color:#a21caf;" class="kpi-val">${formatBDT(totals.expense)}</td>
+              <td style="background:#ffffff;color:${totals.balance < 0 ? '#b91c1c' : '#15803d'};" class="kpi-val">${formatBDT(totals.balance)}</td>
+            </tr>
+          </table>
+
+          <div class="sec-title">১. অংশগ্রহণকারীভিত্তিক সারসংক্ষেপ</div>
+          <table>
+            <thead>
+              <tr>
+                <th style="text-align:left;">হিসাবধারী</th>
+                <th style="text-align:right;">আয় (৳)</th>
+                <th style="text-align:right;">সাধারণ খরচ (৳)</th>
+                <th style="text-align:right;">লোন কিস্তি (৳)</th>
+                <th style="text-align:right;">মোট ব্যয় (৳)</th>
+                <th style="text-align:right;">অবশিষ্ট (৳)</th>
+              </tr>
+            </thead>
+            <tbody>${earnerSummaryRows}</tbody>
+            <tfoot>
+              <tr class="total-row">
+                <td>সর্বমোট</td>
+                <td style="text-align:right;color:#047857;">${totals.salary.toLocaleString('en-IN')}</td>
+                <td style="text-align:right;color:#be123c;">${totals.regularExpense.toLocaleString('en-IN')}</td>
+                <td style="text-align:right;color:#6d28d9;">${totals.loanExpense.toLocaleString('en-IN')}</td>
+                <td style="text-align:right;">${totals.expense.toLocaleString('en-IN')}</td>
+                <td style="text-align:right;color:${totals.balance < 0 ? '#be123c' : '#047857'};">${totals.balance.toLocaleString('en-IN')}</td>
+              </tr>
+            </tfoot>
+          </table>
+
+          <div class="sec-title">২. খাতভিত্তিক ব্যয়ের বিবরণ</div>
+          <table>
+            <thead>
+              <tr>
+                <th style="text-align:left;">খাত (Category)</th>
+                <th style="text-align:left;">ধরন</th>
+                <th style="text-align:center;">এন্ট্রি সংখ্যা</th>
+                <th style="text-align:right;">মোট ব্যয় (৳)</th>
+                <th style="text-align:right;">শতাংশ</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${catRows || '<tr><td colspan="5" style="text-align:center;color:#64748b;">এই পরিসরে কোনো ব্যয় নেই</td></tr>'}
+            </tbody>
+            <tfoot>
+              <tr class="total-row">
+                <td colspan="2">মোট ব্যয়</td>
+                <td style="text-align:center;">${rows.filter(e => e.type === 'EXPENSE').length}</td>
+                <td style="text-align:right;color:#be123c;">${totals.expense.toLocaleString('en-IN')}</td>
+                <td style="text-align:right;">100%</td>
+              </tr>
+            </tfoot>
+          </table>
+
+          ${monthBreakdownSection}
+
+          <div class="sec-title">${exportMode === 'YEARLY' || exportMode === 'ALL' ? '৪.' : '৩.'} বিস্তারিত লেনদেনের তালিকা</div>
+          <table>
+            <thead>
+              <tr>
+                <th style="text-align:center;width:55px;">ক্রমিক</th>
+                <th style="text-align:center;width:85px;">মাস</th>
+                <th style="text-align:center;width:105px;">তারিখ</th>
+                <th style="text-align:left;width:110px;">ধরন</th>
+                <th style="text-align:left;width:150px;">অংশগ্রহণকারী</th>
+                <th style="text-align:left;width:130px;">খাত</th>
+                <th style="text-align:left;width:150px;">প্রাপক / বিবরণ</th>
+                <th style="text-align:left;">নোট</th>
+                <th style="text-align:right;width:120px;">পরিমাণ (৳)</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${trRows || '<tr><td colspan="9" style="text-align:center;color:#64748b;">এই পরিসরে কোনো লেনদেন নেই</td></tr>'}
+            </tbody>
+            <tfoot>
+              <tr class="total-row">
+                <td colspan="8" style="text-align:right;">নেট ব্যালেন্স (আয় − ব্যয়)</td>
+                <td style="text-align:right;color:${totals.balance < 0 ? '#be123c' : '#047857'};">${totals.balance.toLocaleString('en-IN')}</td>
+              </tr>
+            </tfoot>
+          </table>
+        </body>
+        </html>`;
+
+      const blob = new Blob(['\ufeff' + html], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      a.click();
+      URL.revokeObjectURL(url);
+
+      const toastLabel = exportMode === 'MONTHLY' ? 'মাসিক' : (exportMode === 'YEARLY' ? 'বাৎসরিক' : 'সকল');
+      showToast(`${toastLabel} Excel ফাইল ডাউনলোড হয়েছে`);
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        const merged = { ...structuredClone(DEFAULT_STATE), ...parsed };
+        merged.earners = normalizeEarners(parsed.earners, parsed.members);
+        merged.months = Array.from(new Set([...(Array.isArray(merged.months) ? merged.months : []), ...ALL_MONTHS_2027_2100])).sort();
+        if (!merged.currentMonth || merged.currentMonth < '2025-01' || merged.currentMonth > '2050-12') merged.currentMonth = '2026-12';
+        return merged;
+      } catch {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    async function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (!isApplyingRemote && isOnlineSync && cloudDocRef && isAdmin()) {
+        try {
+          await setDoc(cloudDocRef, {
+            ...state,
+            updatedAt: new Date().toISOString()
+          }, { merge: true });
+        } catch (err) {
+          console.error('Firestore write failed:', err);
+          showToast('ক্লাউডে সেভ করা যায়নি, লোকালি সেভ হয়েছে');
+        }
+      }
+    }
+
+    function initFirebaseFromConfig() {
+      if (unsubscribeCloud) {
+        unsubscribeCloud();
+        unsubscribeCloud = null;
+      }
+      cloudDb = null;
+      cloudDocRef = null;
+      isOnlineSync = false;
+
+      let cfg = DEFAULT_FIREBASE_CONFIG;
+      const rawCfg = localStorage.getItem(FIREBASE_CFG_KEY);
+      if (rawCfg) {
+        try {
+          const parsed = JSON.parse(rawCfg);
+          if (parsed && parsed.projectId) {
+            cfg = { ...DEFAULT_FIREBASE_CONFIG, ...parsed };
+          }
+        } catch {
+          cfg = DEFAULT_FIREBASE_CONFIG;
+        }
+      }
+
+      try {
+        const app = getApps().length ? getApps()[0] : initializeApp(cfg);
+        cloudDb = getFirestore(app);
+        const ledgerId = cfg.ledgerId || 'hisab-biboroni-main';
+        cloudDocRef = doc(cloudDb, 'betonLedgers', ledgerId);
+
+        unsubscribeCloud = onSnapshot(
+          cloudDocRef,
+          (snap) => {
+            if (snap.exists()) {
+              const remote = snap.data();
+              isApplyingRemote = true;
+              state = {
+                ...structuredClone(DEFAULT_STATE),
+                ...remote,
+                months: Array.isArray(remote.months) && remote.months.length ? remote.months : state.months,
+                entries: Array.isArray(remote.entries) ? remote.entries : [],
+                bakis: Array.isArray(remote.bakis) ? remote.bakis : [],
+                loans: Array.isArray(remote.loans) ? remote.loans : [],
+                earners: normalizeEarners(remote.earners, remote.members)
+              };
+              const localSaved = (() => { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch { return {}; } })();
+              if (localSaved.currentMonth && /^\d{4}-\d{2}$/.test(localSaved.currentMonth)) {
+                state.currentMonth = localSaved.currentMonth;
+              } else if (!state.months.includes(state.currentMonth)) {
+                state.currentMonth = '2026-12';
+              }
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+              isApplyingRemote = false;
+              isOnlineSync = true;
+              renderAll();
+            } else {
+              isOnlineSync = true;
+              saveState();
+            }
+          },
+          (err) => {
+            console.error('Firestore snapshot error:', err);
+            isOnlineSync = false;
+          }
+        );
+      } catch (err) {
+        console.error('Invalid Firebase config:', err);
+      }
+    }
+
+    function isLoanExpenseEntry(e) {
+      return e && e.type === 'EXPENSE' && (Boolean(e.loanId) || e.category === 'লোন কিস্তি');
+    }
+
+    function computeMonthStats(ym) {
+      const monthEntries = state.entries.filter(e => e.month === ym);
+      const sourceFilter = document.getElementById('sourceFilter').value;
+
+      const filterByRoleAndSource = (source) => {
+        if (!isAdmin()) {
+          if (sourceFilter !== 'ALL') return source === sourceFilter;
+          return true;
+        }
+        if (role === 'VIEWER_ABBU') return source === 'ABBU';
+        if (role === 'VIEWER_AMMU') return source === 'AMMU';
+        if (sourceFilter !== 'ALL') return source === sourceFilter;
+        return true;
+      };
+
+      const filtered = monthEntries.filter(e => filterByRoleAndSource(e.source));
+      const salary = filtered.filter(e => e.type === 'SALARY').reduce((s, e) => s + e.amount, 0);
+      const regularExpenseEntries = filtered.filter(e => e.type === 'EXPENSE' && !isLoanExpenseEntry(e));
+      const loanExpenseEntries = filtered.filter(e => isLoanExpenseEntry(e));
+      const regularExpense = regularExpenseEntries.reduce((s, e) => s + e.amount, 0);
+      const loanExpense = loanExpenseEntries.reduce((s, e) => s + e.amount, 0);
+      const expense = regularExpense + loanExpense;
+
+      const personStats = (src) => {
+        const s = monthEntries.filter(e => e.source === src && e.type === 'SALARY').reduce((a, b) => a + b.amount, 0);
+        const regEx = monthEntries.filter(e => e.source === src && e.type === 'EXPENSE' && !isLoanExpenseEntry(e)).reduce((a, b) => a + b.amount, 0);
+        const loanEx = monthEntries.filter(e => e.source === src && isLoanExpenseEntry(e)).reduce((a, b) => a + b.amount, 0);
+        const ex = regEx + loanEx;
+        return { salary: s, regularExpense: regEx, loanExpense: loanEx, expense: ex, balance: s - ex };
+      };
+
+      const earners = getEarners();
+      const byEarner = {};
+      earners.forEach(e => { byEarner[e.id] = personStats(e.id); });
+
+      return {
+        salary,
+        regularExpense,
+        loanExpense,
+        regularExpenseCount: regularExpenseEntries.length,
+        loanExpenseCount: loanExpenseEntries.length,
+        expense,
+        balance: salary - expense,
+        filteredEntries: filtered,
+        byEarner
+      };
+    }
+
+    function renderGeneralExpenseSummary() {
+      const listEl = document.getElementById('generalExpenseDetailsList');
+      const totalEl = document.getElementById('generalExpenseSummaryTotal');
+      const subEl = document.getElementById('generalExpenseSummarySubtitle');
+      if (!listEl || !totalEl) return;
+
+      const stats = computeMonthStats(state.currentMonth);
+      const sourceFilter = document.getElementById('sourceFilter').value;
+      const earners = getEarners();
+
+      const generalExpenses = stats.filteredEntries
+        .filter(e => e.type === 'EXPENSE' && !isLoanExpenseEntry(e))
+        .sort((a, b) => b.date.localeCompare(a.date));
+
+      totalEl.textContent = formatBDT(stats.regularExpense);
+      if (subEl) {
+        subEl.textContent = `${formatMonthBN(state.currentMonth)} • ${generalExpenses.length}টি সাধারণ খরচ / বিতরণ এন্ট্রি`;
+      }
+
+      const renderExpenseItem = (e) => `
+        <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl border border-rose-100 bg-rose-50/30">
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-1.5 text-sm font-semibold text-slate-900">
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-rose-100 text-rose-700">${escapeHtml(getMemberName(e.source))}</span>
+              <span class="text-slate-400 font-bold" aria-hidden="true">→</span>
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-white text-slate-700 border border-slate-200">${escapeHtml(e.category || 'অন্যান্য')}</span>
+              <span class="text-slate-400 font-bold" aria-hidden="true">→</span>
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-indigo-50 text-indigo-700 border border-indigo-200">প্রাপক: ${escapeHtml(e.recipient || 'সাধারণ খরচ')}</span>
+            </div>
+            <div class="text-xs text-slate-500 mt-0.5 tabular-nums">
+              ${escapeHtml(e.date)}${e.note ? ` • ${escapeHtml(e.note)}` : ''}
+            </div>
+          </div>
+          <div class="flex items-center gap-3 shrink-0">
+            <span class="text-sm font-bold text-rose-600 tabular-nums">-${formatBDT(e.amount)}</span>
+            ${isAdmin() ? `<button onclick="openEntryModal('EXPENSE', '${e.id}')" class="text-xs font-semibold text-indigo-600 hover:underline">এডিট</button>` : ''}
+          </div>
+        </div>
+      `;
+
+      const showSideBySide = sourceFilter === 'ALL' && earners.length >= 2;
+      if (showSideBySide) {
+        const cols = earners.map((earner, idx) => {
+          const items = generalExpenses.filter(e => e.source === earner.id);
+          const subtotal = items.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+          const headerTone = idx === 0
+            ? 'bg-sky-50/60 border-sky-400 text-sky-700'
+            : 'bg-pink-50/75 border-pink-400 text-pink-700';
+          return `
+            <div class="rounded-xl border border-slate-200 bg-slate-50/40 p-3 space-y-2.5 min-w-0">
+              <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg border ${headerTone}">
+                <span class="text-sm font-bold">${escapeHtml(earner.name)}</span>
+                <span class="text-xs font-bold tabular-nums">${formatBDT(subtotal)} (${items.length}টি)</span>
+              </div>
+              <div class="space-y-2">
+                ${items.length
+                  ? items.map(renderExpenseItem).join('')
+                  : `<div class="rounded-xl border border-dashed border-slate-200 bg-white px-3 py-4 text-center text-xs text-slate-500">${escapeHtml(earner.name)}-এর কোনো সাধারণ খরচ নেই।</div>`
+                }
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        listEl.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-3 items-start">${cols}</div>`;
+        return;
+      }
+
+      if (!generalExpenses.length) {
+        listEl.innerHTML = `<div class="rounded-xl border border-dashed border-slate-200 bg-slate-50/70 px-4 py-5 text-center text-xs text-slate-500">এই মাসে এখনো কোনো সাধারণ খরচ বা বিতরণ ওঠেনি।</div>`;
+        return;
+      }
+
+      listEl.innerHTML = `<div class="space-y-2">${generalExpenses.map(renderExpenseItem).join('')}</div>`;
+    }
+
+    function renderLedger() {
+      const stats = computeMonthStats(state.currentMonth);
+      const rows = stats.filteredEntries
+        .filter(e => {
+          if (typeFilter === 'ALL') return true;
+          if (typeFilter === 'SALARY') return e.type === 'SALARY';
+          if (typeFilter === 'REGULAR_EXPENSE') return e.type === 'EXPENSE' && !isLoanExpenseEntry(e);
+          if (typeFilter === 'LOAN_EXPENSE') return isLoanExpenseEntry(e);
+          return true;
+        })
+        .sort((a, b) => b.date.localeCompare(a.date));
+
+      const tbody = document.getElementById('ledgerBody');
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-500">এই মাসে কোনো লেনদেন পাওয়া যায়নি।</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(e => {
+        const isSalary = e.type === 'SALARY';
+        const isLoan = isLoanExpenseEntry(e);
+        const typeBadge = isSalary
+          ? `<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700">বেতন</span>`
+          : (isLoan
+            ? `<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-purple-100 text-purple-700">লোন কিস্তি</span>`
+            : `<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-700">খরচ</span>`);
+        const srcBadge = e.source === 'ABBU'
+          ? `<span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-sky-50/75 text-sky-700 border border-sky-400">${escapeHtml(getMemberName('ABBU'))}</span>`
+          : `<span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-pink-50/75 text-pink-700 border border-pink-400">${escapeHtml(getMemberName('AMMU'))}</span>`;
+        const catBadge = `<span class="px-2 py-0.5 rounded-md text-xs font-medium bg-slate-100 text-slate-700">${escapeHtml(e.category || (isSalary ? 'বেতন' : 'অন্যান্য'))}</span>`;
+
+        const actionCell = isAdmin() ? `
+          <td class="py-3 px-4 text-right whitespace-nowrap">
+            <button onclick="openEntryModal('${e.type}', '${e.id}')" class="text-xs font-semibold text-indigo-600 hover:underline mr-2">এডিট</button>
+            <button onclick="deleteEntry('${e.id}')" class="text-xs font-semibold text-rose-600 hover:underline">ডিলিট</button>
+          </td>
+        ` : '';
+
+        return `
+          <tr class="hover:bg-slate-50/70">
+            <td class="py-3 px-4 whitespace-nowrap text-slate-600 tabular-nums">${e.date}</td>
+            <td class="py-3 px-4 whitespace-nowrap">${typeBadge}</td>
+            <td class="py-3 px-4 whitespace-nowrap">${srcBadge}</td>
+            <td class="py-3 px-4 whitespace-nowrap">${catBadge}</td>
+            <td class="py-3 px-4">
+              <div class="font-semibold text-slate-900">${escapeHtml(e.recipient)}</div>
+              <div class="text-xs text-slate-500">${escapeHtml(e.note || '')}</div>
+            </td>
+            <td class="py-3 px-4 text-right font-bold tabular-nums ${isSalary ? 'text-emerald-600' : 'text-rose-600'}">
+              ${isSalary ? '+' : '-'}${formatBDT(e.amount)}
+            </td>
+            ${actionCell}
+          </tr>
+        `;
+      }).join('');
+    }
+
+
+    const BACKUP_FILE_PREFIX = 'hisab-biboroni-backup';
+
+    function buildBackupPayload() {
+      return {
+        app: 'hisab_biboroni',
+        schemaVersion: 1,
+        exportedAt: new Date().toISOString(),
+        state: {
+          adminPin: state.adminPin || DEFAULT_PIN,
+          earners: getEarners(),
+          months: Array.isArray(state.months) ? state.months : ALL_MONTHS_2027_2100,
+          currentMonth: state.currentMonth || '2026-12',
+          entries: Array.isArray(state.entries) ? state.entries : [],
+          bakis: Array.isArray(state.bakis) ? state.bakis : [],
+          loans: Array.isArray(state.loans) ? state.loans : []
+        }
+      };
+    }
+
+    function exportBackupFile() {
+      try {
+        const payload = buildBackupPayload();
+        const jsonStr = JSON.stringify(payload, null, 2);
+        const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const stamp = new Date().toISOString().slice(0, 10);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${BACKUP_FILE_PREFIX}-${stamp}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('ব্যাকআপ ফাইল ডাউনলোড হয়েছে');
+      } catch (err) {
+        console.error('Backup export error:', err);
+        showToast('ব্যাকআপ ফাইল তৈরি করা যায়নি');
+      }
+    }
+
+    function triggerBackupImport() {
+      const input = document.getElementById('backupFileInput');
+      if (!input) return;
+      input.value = '';
+      input.click();
+    }
+
+    function handleBackupFileSelected(event) {
+      const file = event?.target?.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        try {
+          const parsed = JSON.parse(String(e.target?.result || ''));
+          const rawState = (parsed && parsed.state && typeof parsed.state === 'object') ? parsed.state : parsed;
+          if (!rawState || (!Array.isArray(rawState.entries) && !Array.isArray(rawState.loans) && !rawState.earners)) {
+            return showToast('সঠিক ব্যাকআপ ফাইল নয়');
+          }
+          const merged = {
+            ...structuredClone(DEFAULT_STATE),
+            ...rawState,
+            earners: normalizeEarners(rawState.earners, rawState.members),
+            entries: Array.isArray(rawState.entries) ? rawState.entries : [],
+            bakis: Array.isArray(rawState.bakis) ? rawState.bakis : [],
+            loans: Array.isArray(rawState.loans) ? rawState.loans : [],
+            months: Array.from(new Set([...(Array.isArray(rawState.months) ? rawState.months : []), ...ALL_MONTHS_2027_2100])).sort()
+          };
+          if (!merged.currentMonth || !/^\d{4}-\d{2}$/.test(merged.currentMonth)) {
+            merged.currentMonth = '2026-12';
+          }
+          state = merged;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          if (isOnlineSync && cloudDocRef) {
+            try {
+              await setDoc(cloudDocRef, { ...state, updatedAt: new Date().toISOString() }, { merge: true });
+            } catch (err) {
+              console.error('Firestore restore sync failed:', err);
+            }
+          }
+          renderAll();
+          showToast(`ব্যাকআপ রিস্টোর হয়েছে (${state.entries.length}টি এন্ট্রি)`);
+        } catch (err) {
+          console.error('Backup import parse error:', err);
+          showToast('ব্যাকআপ ফাইল পড়া যায়নি');
+        }
+      };
+      reader.readAsText(file, 'utf-8');
+    }
+
+    function openFirebaseModal() {
+      if (!isAdmin()) return;
+      const existing = localStorage.getItem(FIREBASE_CFG_KEY) || JSON.stringify(DEFAULT_FIREBASE_CONFIG, null, 2);
+      openModal(`
+        <div class="flex items-center justify-between">
+          <h3 class="text-lg font-bold text-slate-900">Firebase ক্লাউড সিঙ্ক সেটআপ</h3>
+          <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700 text-xl">&times;</button>
+        </div>
+        <textarea id="firebaseCfgInput" rows="8" class="w-full rounded-xl border border-slate-300 p-3 text-xs font-mono outline-none focus:ring-2 focus:ring-indigo-500">${escapeHtml(existing)}</textarea>
+        <div class="flex justify-between gap-2">
+          <button onclick="clearFirebaseConfig()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200">ডিফল্টে ফিরুন</button>
+          <div class="flex gap-2">
+            <button onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm bg-slate-100">বাতিল</button>
+            <button onclick="saveFirebaseConfig()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 text-white">সংরক্ষণ ও কানেক্ট</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function saveFirebaseConfig() {
+      if (!isAdmin()) return;
+      const raw = document.getElementById('firebaseCfgInput').value.trim();
+      if (!raw) return clearFirebaseConfig();
+      try {
+        const parsed = JSON.parse(raw);
+        if (!parsed.projectId || !parsed.apiKey) return showToast('apiKey এবং projectId থাকা আবশ্যক');
+        localStorage.setItem(FIREBASE_CFG_KEY, JSON.stringify(parsed));
+        closeModal();
+        initFirebaseFromConfig();
+        showToast('Firebase কানেক্ট করা হচ্ছে...');
+      } catch {
+        showToast('সঠিক JSON কনফিগ দিন');
+      }
+    }
+
+    function clearFirebaseConfig() {
+      if (!isAdmin()) return;
+      localStorage.removeItem(FIREBASE_CFG_KEY);
+      closeModal();
+      initFirebaseFromConfig();
+      showToast('ডিফল্ট Firebase সিঙ্ক চালু হয়েছে');
+    }
+
+    function openEntryModal(defaultType, editId = null) {
+      if (!isAdmin()) return;
+      const existing = editId ? state.entries.find(e => e.id === editId) : null;
+      const type = existing ? existing.type : defaultType;
+      const sourceFilterVal = document.getElementById('sourceFilter')?.value || 'ALL';
+      const defaultSource = (sourceFilterVal !== 'ALL' && getEarners().some(e => e.id === sourceFilterVal))
+        ? sourceFilterVal
+        : (getEarners()[0]?.id || 'ABBU');
+      const source = existing ? existing.source : defaultSource;
+      const defaultCats = type === 'SALARY' ? ['বেতন', 'বোনাস', 'অন্যান্য'] : EXPENSE_CATEGORIES;
+      const rawCategory = existing ? (existing.category || (type === 'SALARY' ? 'বেতন' : EXPENSE_CATEGORIES[0])) : (type === 'SALARY' ? 'বেতন' : EXPENSE_CATEGORIES[0]);
+      const isCustomOther = existing && !defaultCats.includes(rawCategory);
+      const selectedCategory = isCustomOther ? 'অন্যান্য' : rawCategory;
+      const otherCategoryVal = isCustomOther ? rawCategory : '';
+      const date = existing ? existing.date : `${state.currentMonth}-01`;
+      const recipient = existing ? existing.recipient : (type === 'SALARY' ? getMemberName('ABBU') : '');
+      const note = existing ? existing.note : '';
+      const amount = existing ? existing.amount : '';
+
+      const categoryOptions = defaultCats
+        .map(c => `<option value="${escapeHtml(c)}" ${c === selectedCategory ? 'selected' : ''}>${escapeHtml(c)}</option>`)
+        .join('');
+
+      openModal(`
+        <div class="flex items-center justify-between">
+          <h3 class="text-lg font-bold text-slate-900">${existing ? 'এন্ট্রি এডিট করুন' : (type === 'SALARY' ? 'আয় যোগ করুন' : 'ব্যয় যোগ করুন')}</h3>
+          <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700 text-xl">&times;</button>
+        </div>
+        <div class="space-y-3 text-sm">
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">ধরন</label>
+              <select id="entryType" onchange="updateEntryModalFields()" class="w-full rounded-xl border border-slate-300 px-3 py-2">
+                <option value="SALARY" ${type === 'SALARY' ? 'selected' : ''}>আয় (+)</option>
+                <option value="EXPENSE" ${type === 'EXPENSE' ? 'selected' : ''}>ব্যয় (-)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">অংশগ্রহণকারী</label>
+              <select id="entrySource" onchange="updateEntryModalFields()" class="w-full rounded-xl border border-slate-300 px-3 py-2">
+                ${getEarnerOptionsHtml(source)}
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">খাত (Category)</label>
+              <select id="entryCategory" onchange="toggleOtherCategoryField()" class="w-full rounded-xl border border-slate-300 px-3 py-2">${categoryOptions}</select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">তারিখ</label>
+              <input id="entryDate" type="date" value="${date}" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+            </div>
+          </div>
+          <div id="otherCategoryWrapper" class="${selectedCategory === 'অন্যান্য' ? '' : 'hidden'}">
+            <input id="entryOtherCategory" type="text" value="${escapeHtml(otherCategoryVal)}" placeholder="অন্যান্য..." class="w-full rounded-xl border border-indigo-300 bg-indigo-50/40 px-3 py-2 focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div class="${type === 'SALARY' ? 'sm:col-span-2' : ''}" id="entryAmountWrapper">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">পরিমাণ (৳)</label>
+              <input id="entryAmount" type="number" min="1" value="${amount}" placeholder="যেমন: 15000" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+            </div>
+            <div id="entryRecipientWrapper" class="${type === 'SALARY' ? 'hidden' : ''}">
+              <label id="entryRecipientLabel" class="block text-xs font-semibold text-slate-600 mb-1">প্রাপক (কাকে দিলাম)</label>
+              <input id="entryRecipient" type="text" value="${escapeHtml(recipient)}" placeholder="যেমন: বাড়িওয়ালা, ফার্মেসি" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">বিবরণ / নোট (ঐচ্ছিক)</label>
+            <input id="entryNote" type="text" value="${escapeHtml(note)}" placeholder="সংক্ষিপ্ত বিবরণ" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm bg-slate-100">বাতিল</button>
+          <button onclick="saveEntry(${editId ? `'${editId}'` : 'null'})" class="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 text-white">সংরক্ষণ</button>
+        </div>
+      `);
+    }
+
+    function toggleOtherCategoryField() {
+      const catEl = document.getElementById('entryCategory');
+      const wrapEl = document.getElementById('otherCategoryWrapper');
+      if (!catEl || !wrapEl) return;
+      wrapEl.classList.toggle('hidden', catEl.value !== 'অন্যান্য');
+    }
+
+    function updateEntryModalFields() {
+      const typeEl = document.getElementById('entryType');
+      const sourceEl = document.getElementById('entrySource');
+      const catEl = document.getElementById('entryCategory');
+      const recWrapper = document.getElementById('entryRecipientWrapper');
+      const amtWrapper = document.getElementById('entryAmountWrapper');
+      const recLabel = document.getElementById('entryRecipientLabel');
+      const recInput = document.getElementById('entryRecipient');
+      if (!typeEl || !sourceEl || !catEl || !recWrapper || !amtWrapper || !recLabel || !recInput) return;
+
+      const isSalary = typeEl.value === 'SALARY';
+      const cats = isSalary ? ['বেতন', 'বোনাস', 'অন্যান্য'] : EXPENSE_CATEGORIES;
+      catEl.innerHTML = cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      toggleOtherCategoryField();
+
+      if (isSalary) {
+        recWrapper.classList.add('hidden');
+        amtWrapper.classList.add('sm:col-span-2');
+        recInput.value = getMemberName(sourceEl.value);
+      } else {
+        recWrapper.classList.remove('hidden');
+        amtWrapper.classList.remove('sm:col-span-2');
+        recLabel.textContent = 'প্রাপক (কাকে দিলাম)';
+        recInput.placeholder = 'যেমন: বাড়িওয়ালা, ফার্মেসি';
+        if (recInput.value === getMemberName('ABBU') || recInput.value === getMemberName('AMMU') || recInput.value === 'আব্বু' || recInput.value === 'আম্মু') {
+          recInput.value = '';
+        }
+      }
+    }
+
+    function saveEntry(editId) {
+      if (!isAdmin()) return;
+      const type = document.getElementById('entryType').value;
+      const source = document.getElementById('entrySource').value;
+      let category = document.getElementById('entryCategory').value;
+      const otherReason = document.getElementById('entryOtherCategory')?.value.trim() || '';
+      if (category === 'অন্যান্য' && otherReason) category = otherReason;
+      const date = document.getElementById('entryDate').value;
+      const amount = Number(document.getElementById('entryAmount').value);
+      let recipient = document.getElementById('entryRecipient').value.trim();
+      if (type === 'SALARY') recipient = getMemberName(source);
+      const note = document.getElementById('entryNote').value.trim();
+
+      if (!date || !amount || amount <= 0 || (type !== 'SALARY' && !recipient)) {
+        return showToast(type === 'SALARY' ? 'তারিখ ও পরিমাণ সঠিকভাবে লিখুন।' : 'তারিখ, পরিমাণ ও প্রাপক সঠিকভাবে লিখুন।');
+      }
+
+      const month = date.slice(0, 7);
+      if (!state.months.includes(month)) {
+        state.months.push(month);
+        state.months.sort();
+      }
+      state.currentMonth = month;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+
+      const record = { id: editId || ('e_' + Date.now()), month, date, type, source, category, recipient, note, amount };
+      if (editId) {
+        const idx = state.entries.findIndex(e => e.id === editId);
+        if (idx !== -1) state.entries[idx] = record;
+      } else {
+        state.entries.push(record);
+      }
+
+      saveState();
+      closeModal();
+      renderAll();
+      showToast('হিসাব সংরক্ষণ করা হয়েছে');
+    }
+
+    let reportSelectedMonth = null;
+    let reportHideIncomeSection = false;
+
+    function openIncomeReportModal() {
+      const ym = state.currentMonth || '2026-12';
+      const sourceFilter = document.getElementById('sourceFilter')?.value || 'ALL';
+      const isAllSelected = sourceFilter === 'ALL';
+      const allSalaries = getFilteredSalaryEntriesForCurrentView(state.entries);
+      const scopedSalaries = allSalaries.filter(e => e.month === ym);
+      const scopedIncomeTotal = scopedSalaries.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+
+      const allEarners = getEarners();
+      const targetEarners = isAllSelected
+        ? allEarners
+        : allEarners.filter(er => er.id === sourceFilter);
+
+      const earnerCardsHtml = targetEarners.map(er => {
+        const entriesForEr = scopedSalaries.filter(e => e.source === er.id);
+        const total = entriesForEr.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+        const sourceTotalsMap = new Map();
+        entriesForEr.forEach(e => {
+          const cat = (e.category || 'বেতন').trim() || 'বেতন';
+          sourceTotalsMap.set(cat, (sourceTotalsMap.get(cat) || 0) + (Number(e.amount) || 0));
+        });
+        const sourcesText = Array.from(sourceTotalsMap.entries())
+          .map(([cat, amt]) => `${cat} - ${formatBDT(amt)}`)
+          .join(' + ');
+        const pct = scopedIncomeTotal > 0 ? Math.round((total / scopedIncomeTotal) * 100) : 0;
+
+        return `
+          <div class="rounded-xl border border-emerald-200/90 bg-white p-4 flex flex-col justify-between gap-2 shadow-2xs">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-sm font-bold text-slate-900">${escapeHtml(er.name)}</span>
+              ${isAllSelected ? `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 tabular-nums">${pct}%</span>` : ''}
+            </div>
+            <div class="text-2xl font-extrabold text-emerald-700 tabular-nums">${formatBDT(total)}</div>
+            <div class="text-xs text-slate-500 tabular-nums">
+              ${sourcesText ? escapeHtml(sourcesText) : 'কোনো আয় নেই'}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const box = document.getElementById('modalBox');
+      if (box) {
+        box.classList.remove('max-w-md', 'max-w-6xl');
+        box.classList.add('max-w-4xl');
+      }
+      openModal(`
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div>
+            <h3 class="text-lg font-bold text-slate-900">মাসিক আয়ের সামারি (${formatMonthBN(ym)})</h3>
+            <p class="text-xs text-slate-500">${isAllSelected ? 'সকল অংশগ্রহণকারীর আয়ের সংক্ষিপ্ত হিসাব' : `${escapeHtml(targetEarners[0]?.name || '')}-এর আয়`}</p>
+          </div>
+          <button onclick="closeReportModal()" class="text-slate-400 hover:text-slate-700 text-2xl leading-none">&times;</button>
+        </div>
+
+        <div class="space-y-4">
+          <div class="rounded-xl border border-emerald-200 bg-gradient-to-br from-emerald-50/70 via-white to-teal-50/60 p-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h4 class="text-sm font-bold text-emerald-900">${isAllSelected ? 'হিসাবধারীভিত্তিক মোট আয়' : 'নির্বাচিত হিসাবধারীর মোট আয়'}</h4>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 tabular-nums">মোট আয়: ${formatBDT(scopedIncomeTotal)}</span>
+            </div>
+            <div class="grid grid-cols-1 ${isAllSelected && targetEarners.length >= 2 ? 'sm:grid-cols-2 lg:grid-cols-3' : ''} gap-3">
+              ${earnerCardsHtml || `<div class="rounded-xl border border-dashed border-slate-200 py-6 text-center text-slate-500 text-xs">কোনো আয়ের এন্ট্রি নেই।</div>`}
+            </div>
+          </div>
+        </div>
+
+        <div class="flex justify-end pt-2 border-t border-slate-100">
+          <button onclick="closeReportModal()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800">বন্ধ করুন</button>
+        </div>
+      `);
+    }
+
+    function openGeneralExpenseReportModal(initialMonth = null, hideIncome = false) {
+      reportSelectedMonth = (initialMonth === 'CURRENT_MONTH') ? (state.currentMonth || null) : (initialMonth || null);
+      reportHideIncomeSection = Boolean(hideIncome);
+      const box = document.getElementById('modalBox');
+      if (box) {
+        box.classList.remove('max-w-md', 'max-w-4xl');
+        box.classList.add('max-w-6xl');
+      }
+      renderGeneralExpenseReportModal();
+      document.getElementById('modalBackdrop').classList.remove('hidden');
+    }
+
+    function selectReportMonth(mKey) {
+      reportSelectedMonth = (reportSelectedMonth === mKey) ? null : mKey;
+      renderGeneralExpenseReportModal();
+    }
+
+    function getFilteredEntriesForCurrentView(entriesList) {
+      const sourceFilter = document.getElementById('sourceFilter')?.value || 'ALL';
+      const allowSource = (source) => {
+        if (!isAdmin()) return sourceFilter !== 'ALL' ? source === sourceFilter : true;
+        if (role === 'VIEWER_ABBU') return source === 'ABBU';
+        if (role === 'VIEWER_AMMU') return source === 'AMMU';
+        return sourceFilter !== 'ALL' ? source === sourceFilter : true;
+      };
+      return (entriesList || []).filter(e => e.type === 'EXPENSE' && !isLoanExpenseEntry(e) && allowSource(e.source));
+    }
+
+    function getFilteredSalaryEntriesForCurrentView(entriesList) {
+      const sourceFilter = document.getElementById('sourceFilter')?.value || 'ALL';
+      const allowSource = (source) => {
+        if (!isAdmin()) return sourceFilter !== 'ALL' ? source === sourceFilter : true;
+        if (role === 'VIEWER_ABBU') return source === 'ABBU';
+        if (role === 'VIEWER_AMMU') return source === 'AMMU';
+        return sourceFilter !== 'ALL' ? source === sourceFilter : true;
+      };
+      return (entriesList || []).filter(e => e.type === 'SALARY' && allowSource(e.source));
+    }
+
+    function renderGeneralExpenseReportModal() {
+      const ym = state.currentMonth || '2026-12';
+      const year = ym.split('-')[0];
+      const allRegular = getFilteredEntriesForCurrentView(state.entries);
+      const yearEntries = allRegular
+        .filter(e => String(e.month || '').startsWith(year + '-'))
+        .sort((a, b) => b.date.localeCompare(a.date));
+
+      const allSalaries = getFilteredSalaryEntriesForCurrentView(state.entries);
+      const yearSalaries = allSalaries.filter(e => String(e.month || '').startsWith(year + '-'));
+
+      const activeMonth = reportSelectedMonth;
+      const scopedEntries = activeMonth
+        ? yearEntries.filter(e => e.month === activeMonth)
+        : yearEntries;
+
+      const scopedSalaries = activeMonth
+        ? yearSalaries.filter(e => e.month === activeMonth)
+        : yearSalaries;
+
+      const scopeLabel = activeMonth
+        ? `${formatMonthBN(activeMonth)} (মাসিক ডেটা)`
+        : `${year} সাল`;
+
+      const allLoanEntries = (state.entries || []).filter(e => {
+        if (!isLoanExpenseEntry(e)) return false;
+        const sourceFilter = document.getElementById('sourceFilter')?.value || 'ALL';
+        const allowSource = (source) => {
+          if (!isAdmin()) return sourceFilter !== 'ALL' ? source === sourceFilter : true;
+          if (role === 'VIEWER_ABBU') return source === 'ABBU';
+          if (role === 'VIEWER_AMMU') return source === 'AMMU';
+          return sourceFilter !== 'ALL' ? source === sourceFilter : true;
+        };
+        return allowSource(e.source);
+      });
+      const yearLoanEntries = allLoanEntries.filter(e => String(e.month || '').startsWith(year + '-'));
+      const scopedLoanEntries = activeMonth
+        ? yearLoanEntries.filter(e => e.month === activeMonth)
+        : yearLoanEntries;
+      const yearlyLoanTotal = yearLoanEntries.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      const scopedLoanTotal = scopedLoanEntries.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      const loanBoxTitle = `মোট কিস্তি`;
+      const loanAmountValue = activeMonth ? scopedLoanTotal : yearlyLoanTotal;
+
+      const scopedTotal = scopedEntries.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      const totalExpenseYearLabel = `মোট ব্যয় (খরচ + লোন)`;
+      const totalExpenseWithLoan = scopedTotal + loanAmountValue;
+      const yearlyIncomeTotal = yearSalaries.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      const scopedIncomeTotal = scopedSalaries.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      const incomeBoxTitle = `মোট আয়`;
+
+      const sourceFilterModal = document.getElementById('sourceFilter')?.value || 'ALL';
+      const earners = sourceFilterModal === 'ALL'
+        ? getEarners()
+        : getEarners().filter(er => er.id === sourceFilterModal);
+      const yearIncomeByEarner = earners.map(er => {
+        const entriesForEr = yearSalaries.filter(e => e.source === er.id);
+        const total = entriesForEr.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+        const monthsWithIncome = new Set(entriesForEr.map(e => e.month).filter(Boolean)).size;
+        const sourceTotalsMap = new Map();
+        entriesForEr.forEach(e => {
+          const cat = (e.category || 'বেতন').trim() || 'বেতন';
+          sourceTotalsMap.set(cat, (sourceTotalsMap.get(cat) || 0) + (Number(e.amount) || 0));
+        });
+        const sourcesText = Array.from(sourceTotalsMap.entries())
+          .map(([cat, amt]) => `${cat} - ${formatBDT(amt)}`)
+          .join(' + ');
+        return { id: er.id, name: er.name, total, count: entriesForEr.length, monthsWithIncome, sourcesText };
+      }).sort((a, b) => b.total - a.total);
+
+      const scopedIncomeByEarner = earners.map(er => {
+        const entriesForEr = scopedSalaries.filter(e => e.source === er.id);
+        const total = entriesForEr.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+        const sourceTotalsMap = new Map();
+        entriesForEr.forEach(e => {
+          const cat = (e.category || 'বেতন').trim() || 'বেতন';
+          sourceTotalsMap.set(cat, (sourceTotalsMap.get(cat) || 0) + (Number(e.amount) || 0));
+        });
+        const sourcesText = Array.from(sourceTotalsMap.entries())
+          .map(([cat, amt]) => `${cat} - ${formatBDT(amt)}`)
+          .join(' + ');
+        return { id: er.id, name: er.name, total, count: entriesForEr.length, sourcesText };
+      });
+
+      const payerMap = new Map();
+      scopedEntries.forEach(e => {
+        const payerName = getMemberName(e.source);
+        const cur = payerMap.get(payerName) || { payer: payerName, total: 0, count: 0, recipients: new Set() };
+        cur.total += Number(e.amount) || 0;
+        cur.count += 1;
+        cur.recipients.add((e.recipient || 'সাধারণ খরচ').trim() || 'সাধারণ খরচ');
+        payerMap.set(payerName, cur);
+      });
+      const payerGroups = Array.from(payerMap.values()).sort((a, b) => b.total - a.total);
+
+      const recipientMap = new Map();
+      scopedEntries.forEach(e => {
+        const recName = (e.recipient || 'সাধারণ খরচ').trim() || 'সাধারণ খরচ';
+        const payerName = getMemberName(e.source);
+        const catName = (e.category || 'অন্যান্য').trim() || 'অন্যান্য';
+        const amt = Number(e.amount) || 0;
+        const cur = recipientMap.get(recName) || {
+          recipient: recName,
+          total: 0,
+          count: 0,
+          categories: new Set(),
+          payers: new Map()
+        };
+        cur.total += amt;
+        cur.count += 1;
+        cur.categories.add(catName);
+        cur.payers.set(payerName, (cur.payers.get(payerName) || 0) + amt);
+        recipientMap.set(recName, cur);
+      });
+      const recipientGroups = Array.from(recipientMap.values()).sort((a, b) => b.total - a.total);
+
+      const categoryMap = new Map();
+      scopedEntries.forEach(e => {
+        const cat = (e.category || 'অন্যান্য').trim() || 'অন্যান্য';
+        const payerName = getMemberName(e.source);
+        const recName = (e.recipient || 'সাধারণ খরচ').trim() || 'সাধারণ খরচ';
+        const amt = Number(e.amount) || 0;
+        const cur = categoryMap.get(cat) || {
+          category: cat,
+          total: 0,
+          count: 0,
+          payers: new Map(),
+          recipients: new Map()
+        };
+        cur.total += amt;
+        cur.count += 1;
+        cur.payers.set(payerName, (cur.payers.get(payerName) || 0) + amt);
+        cur.recipients.set(recName, (cur.recipients.get(recName) || 0) + amt);
+        categoryMap.set(cat, cur);
+      });
+      const categoryGroups = Array.from(categoryMap.values()).sort((a, b) => b.total - a.total);
+
+      const monthNames = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
+      const monthChips = monthNames.map((name, idx) => {
+        const mKey = `${year}-${String(idx + 1).padStart(2, '0')}`;
+        const items = yearEntries.filter(e => e.month === mKey);
+        const total = items.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+        const isSelected = activeMonth === mKey;
+        return `
+          <button type="button" onclick="selectReportMonth('${mKey}')" class="text-left rounded-xl border px-3 py-2 transition ${isSelected ? 'border-indigo-600 bg-indigo-50 ring-2 ring-indigo-200' : 'border-slate-200 bg-white hover:border-indigo-300 hover:bg-slate-50'}">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-xs font-bold ${isSelected ? 'text-indigo-800' : 'text-slate-800'}">${name}</span>
+              <span class="text-[10px] font-semibold text-slate-500">${items.length}টি</span>
+            </div>
+            <div class="text-sm font-bold tabular-nums mt-0.5 ${isSelected ? 'text-indigo-700' : 'text-slate-900'}">${formatBDT(total)}</div>
+          </button>
+        `;
+      }).join('');
+
+      openModal(`
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div>
+            <h3 class="text-lg font-bold text-slate-900">${activeMonth ? `মাসিক হিসাব (${formatMonthBN(activeMonth)})` : `বাৎসরিক হিসাব (${year} সাল)`}</h3>
+            <p class="text-xs text-slate-500">${escapeHtml(scopeLabel)}</p>
+          </div>
+          <button onclick="closeReportModal()" class="text-slate-400 hover:text-slate-700 text-2xl leading-none">&times;</button>
+        </div>
+
+        <div class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+            <div class="rounded-xl border border-rose-200 bg-rose-50/60 p-3">
+              <div class="text-xs text-rose-700 font-medium">মোট সাধারণ খরচ</div>
+              <div class="text-xl font-bold text-rose-700 tabular-nums mt-0.5">${formatBDT(scopedTotal)}</div>
+            </div>
+            <div class="rounded-xl border border-purple-200 bg-purple-50/60 p-3">
+              <div class="text-xs text-purple-700 font-medium">${escapeHtml(loanBoxTitle)}</div>
+              <div class="text-xl font-bold text-purple-700 tabular-nums mt-0.5">${formatBDT(loanAmountValue)}</div>
+            </div>
+            <div class="rounded-xl border border-red-200 bg-gradient-to-br from-red-50/90 via-rose-50/60 to-white p-3 shadow-xs">
+              <div class="text-xs font-semibold tabular-nums" style="color: #FF0000;">${escapeHtml(totalExpenseYearLabel)}</div>
+              <div class="text-xl font-extrabold tabular-nums mt-0.5" style="color: #FF0000;">${formatBDT(totalExpenseWithLoan)}</div>
+            </div>
+            <div class="rounded-xl border border-emerald-200 bg-emerald-50/60 p-3">
+              <div class="text-xs text-emerald-700 font-medium">${escapeHtml(incomeBoxTitle)}</div>
+              <div class="text-xl font-bold text-emerald-700 tabular-nums mt-0.5">${formatBDT(activeMonth ? scopedIncomeTotal : yearlyIncomeTotal)}</div>
+            </div>
+            <div class="rounded-xl border border-slate-200 bg-slate-50 p-3">
+              <div class="text-xs text-slate-600 font-medium">মোট এন্ট্রি</div>
+              <div class="text-xl font-bold text-slate-900 tabular-nums mt-0.5">${scopedEntries.length}টি</div>
+            </div>
+          </div>
+
+          ${reportHideIncomeSection ? '' : `<div class="rounded-xl border border-emerald-200 bg-gradient-to-br from-emerald-50/70 via-white to-teal-50/60 p-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+              <div>
+                <h4 class="text-sm font-bold text-emerald-900">${activeMonth ? 'হিসাবধারীভিত্তিক পূর্ণ মাসিক আয়' : 'হিসাবধারীভিত্তিক পূর্ণ বছরের আয়'}</h4>
+              </div>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 tabular-nums">মোট আয়: ${formatBDT(activeMonth ? scopedIncomeTotal : yearlyIncomeTotal)}</span>
+            </div>
+            <div class="grid grid-cols-1 ${sourceFilterModal === 'ALL' && earners.length >= 2 ? 'sm:grid-cols-2 lg:grid-cols-3' : ''} gap-2.5">
+              ${(activeMonth ? scopedIncomeByEarner.slice().sort((a, b) => b.total - a.total) : yearIncomeByEarner).map(item => {
+                const denom = activeMonth ? scopedIncomeTotal : yearlyIncomeTotal;
+                const pct = denom > 0 ? Math.round((item.total / denom) * 100) : 0;
+                return `
+                  <div class="rounded-xl border border-emerald-200/90 bg-white p-3 flex flex-col justify-between gap-1.5 shadow-2xs">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-sm font-bold text-slate-900">${escapeHtml(item.name)}</span>
+                      ${sourceFilterModal === 'ALL' ? `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 tabular-nums">${pct}%</span>` : ''}
+                    </div>
+                    <div class="text-lg font-extrabold text-emerald-700 tabular-nums">${formatBDT(item.total)}</div>
+                    <div class="text-[11px] text-slate-500 tabular-nums">
+                      ${activeMonth
+                        ? (item.sourcesText ? `${escapeHtml(item.sourcesText)}` : 'কোনো আয় নেই')
+                        : `${item.monthsWithIncome} মাসে আয়${item.sourcesText ? ` • ${escapeHtml(item.sourcesText)}` : ''}`}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>`}
+
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <h4 class="text-sm font-bold text-slate-800">দাতা অনুযায়ী মোট প্রদান${activeMonth ? '' : ' (' + escapeHtml(scopeLabel) + ')'}</h4>
+              <span class="text-[11px] text-slate-500">কে মোট কত টাকা দিয়েছে</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              ${payerGroups.length ? payerGroups.map(pg => `
+                <div class="rounded-xl border border-emerald-200 bg-emerald-50/30 p-3 flex items-center justify-between gap-2">
+                  <div>
+                    <div class="text-sm font-bold text-slate-900">${escapeHtml(pg.payer)}</div>
+                    <div class="text-xs text-slate-600 mt-0.5">${pg.count}টি এন্ট্রি • প্রাপক: ${escapeHtml(Array.from(pg.recipients).join(', ') || '-')}</div>
+                  </div>
+                  <div class="text-base font-bold text-emerald-700 tabular-nums">${formatBDT(pg.total)}</div>
+                </div>
+              `).join('') : `<div class="sm:col-span-2 rounded-xl border border-dashed border-slate-200 py-4 text-center text-slate-500 text-xs">কোনো প্রদান ডেটা নেই।</div>`}
+            </div>
+          </div>
+
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <h4 class="text-sm font-bold text-slate-800">প্রাপক অনুযায়ী মোট প্রাপ্তি ও দাতার বিবরণ${activeMonth ? '' : ' (' + escapeHtml(scopeLabel) + ')'}</h4>
+              <span class="text-[11px] text-slate-500">কাকে দেওয়া হয়েছে • কে দিয়েছে • মোট কত পেয়েছে</span>
+            </div>
+            <div class="overflow-x-auto rounded-xl border border-slate-200">
+              <table class="w-full text-left border-collapse text-sm">
+                <thead>
+                  <tr class="bg-slate-50 text-slate-700 text-xs border-b border-slate-200">
+                    <th class="py-2.5 px-3">প্রাপক (কাকে দিছে)</th>
+                    <th class="py-2.5 px-3">দাতা ও পরিমাণ (কে কত দিছে)</th>
+                    <th class="py-2.5 px-3">খাতসমূহ</th>
+                    <th class="py-2.5 px-3 text-center">এন্ট্রি</th>
+                    <th class="py-2.5 px-3 text-right">মোট পেয়েছে</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${recipientGroups.length ? recipientGroups.map(g => {
+                    const payerBadges = Array.from(g.payers.entries())
+                      .sort((a, b) => b[1] - a[1])
+                      .map(([pName, pAmt]) => `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs bg-emerald-50 text-emerald-800 border border-emerald-200 tabular-nums">${escapeHtml(pName)}: <strong>${formatBDT(pAmt)}</strong></span>`)
+                      .join(' ');
+                    return `
+                      <tr>
+                        <td class="py-2.5 px-3 font-semibold text-slate-900">${escapeHtml(g.recipient)}</td>
+                        <td class="py-2.5 px-3"><div class="flex flex-wrap gap-1">${payerBadges}</div></td>
+                        <td class="py-2.5 px-3 text-xs text-slate-600">${escapeHtml(Array.from(g.categories).join(', ') || '-')}</td>
+                        <td class="py-2.5 px-3 text-center tabular-nums">${g.count}</td>
+                        <td class="py-2.5 px-3 text-right font-bold text-indigo-700 tabular-nums">${formatBDT(g.total)}</td>
+                      </tr>
+                    `;
+                  }).join('') : `<tr><td colspan="5" class="py-6 text-center text-slate-500 text-xs">কোনো বিতরণ এন্ট্রি নেই।</td></tr>`}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div>
+            <h4 class="text-sm font-bold text-slate-800 mb-2">খাত অনুযায়ী ব্যয়${activeMonth ? '' : ' (' + escapeHtml(scopeLabel) + ')'}</h4>
+            <div class="space-y-2">
+              ${categoryGroups.length ? categoryGroups.map(cg => {
+                const pct = scopedTotal > 0 ? Math.round((cg.total / scopedTotal) * 100) : 0;
+                const recList = Array.from(cg.recipients.entries()).sort((a, b) => b[1] - a[1]);
+                const payList = Array.from(cg.payers.entries()).sort((a, b) => b[1] - a[1]);
+                return `
+                  <div class="rounded-xl border border-slate-200 bg-white p-3 space-y-1.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <div class="flex items-center gap-2">
+                        <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-indigo-50 text-indigo-800 border border-indigo-200">${escapeHtml(cg.category)}</span>
+                        <span class="text-xs text-slate-500">${cg.count}টি এন্ট্রি • ${pct}%</span>
+                      </div>
+                      <div class="text-sm font-bold text-indigo-700 tabular-nums">${formatBDT(cg.total)}</div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                      <span class="text-[11px] font-semibold text-slate-500">দাতা:</span>
+                      ${payList.map(([pName, pAmt]) => `<span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 tabular-nums">${escapeHtml(pName)} (${formatBDT(pAmt)})</span>`).join('')}
+                      <span class="text-[11px] font-semibold text-slate-500 ml-1">প্রাপক:</span>
+                      ${recList.map(([rName, rAmt]) => `<span class="px-2 py-0.5 rounded bg-rose-50 text-rose-800 border border-rose-200 tabular-nums">${escapeHtml(rName)} (${formatBDT(rAmt)})</span>`).join('')}
+                    </div>
+                  </div>
+                `;
+              }).join('') : `<div class="rounded-xl border border-dashed border-slate-200 py-5 text-center text-slate-500 text-xs">কোনো খাতের ব্যয় নেই।</div>`}
+            </div>
+          </div>
+
+          ${reportHideIncomeSection ? '' : `<div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <h4 class="text-xs font-bold text-slate-800">মাসভিত্তিক ফিল্টার (ক্লিক করলে সেই মাসের ডেটা দেখাবে)</h4>
+              ${activeMonth ? `<button type="button" onclick="selectReportMonth(null)" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700">সব মাস দেখুন</button>` : `<span class="text-[11px] font-semibold text-indigo-700">বর্তমানে সম্পূর্ণ বছরের হিসাব চালু</span>`}
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2">${monthChips}</div>
+          </div>`}
+        </div>
+
+        <div class="flex justify-end pt-2 border-t border-slate-100">
+          <button onclick="closeReportModal()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800">বন্ধ করুন</button>
+        </div>
+      `);
+    }
+
+    function closeReportModal() {
+      const box = document.getElementById('modalBox');
+      if (box) {
+        box.classList.remove('max-w-6xl', 'max-w-4xl');
+        box.classList.add('max-w-md');
+      }
+      closeModal();
+    }
+
+    window.openEditNamesModal = openEditNamesModal;
+    window.saveMemberNames = saveMemberNames;
+    window.addEarnerRow = addEarnerRow;
+    window.removeEarnerRow = removeEarnerRow;
+    window.openFirebaseModal = openFirebaseModal;
+    window.saveFirebaseConfig = saveFirebaseConfig;
+    window.clearFirebaseConfig = clearFirebaseConfig;
+    window.switchToViewerMode = switchToViewerMode;
+    window.handleRoleSwitchClick = handleRoleSwitchClick;
+    window.changeYear = changeYear;
+    window.changeMonth = changeMonth;
+    window.renderAll = renderAll;
+    window.openIncomeReportModal = openIncomeReportModal;
+    window.openGeneralExpenseReportModal = openGeneralExpenseReportModal;
+    window.closeReportModal = closeReportModal;
+    window.selectReportMonth = selectReportMonth;
+    window.openEntryModal = openEntryModal;
+    window.toggleOtherCategoryField = toggleOtherCategoryField;
+    window.updateEntryModalFields = updateEntryModalFields;
+    window.saveEntry = saveEntry;
+    window.deleteEntry = deleteEntry;
+    window.openLoanModal = openLoanModal;
+    window.saveLoan = saveLoan;
+    window.deleteLoan = deleteLoan;
+    window.payLoanInstallment = payLoanInstallment;
+    window.exportBackupFile = exportBackupFile;
+    window.triggerBackupImport = triggerBackupImport;
+    window.handleBackupFileSelected = handleBackupFileSelected;
+    window.setTypeFilter = setTypeFilter;
+    window.openChangePinModal = openChangePinModal;
+    window.saveNewPin = saveNewPin;
+    window.closeModal = closeModal;
+    window.submitPinLogin = submitPinLogin;
+
+    applyUrlViewerParams();
+    initFirebaseFromConfig();
+    renderAll();
+  </script>
+</body>
+</html>
